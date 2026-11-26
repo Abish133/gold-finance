@@ -53,8 +53,8 @@ export default function ImportPage() {
           <div><p className="label">What to import</p><Segmented value={type} onChange={(v) => { setType(v); setRows([]); setResult(null); }} options={[{ value: 'customers', label: '1. Customers' }, { value: 'loans', label: '2. Running loans' }]} /></div>
           <Button variant="outline" icon={Download} onClick={template}>Download template</Button>
           <Field label="CSV file"><input type="file" accept=".csv,text/csv" className="input pt-2" onChange={async (e) => { const file = e.target.files?.[0]; if (file) { setRows(parseCsv(await file.text())); setResult(null); } }} /></Field>
-          {type === 'loans' && <Field label="Scheme for these loans"><Select className="w-60" value={scheme} onChange={(e) => setScheme(e.target.value)} placeholder="Select" options={(lk?.schemes || []).map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Field>}
-          <Button variant="gold" icon={Upload} disabled={!rows.length || (type === 'loans' && !scheme)} loading={busy} onClick={run}>Import {rows.length || ''} rows</Button>
+          {type === 'loans' && <Field label="Scheme for these loans"><Select className="w-60" value={scheme} onChange={(e) => setScheme(e.target.value)} placeholder="No scheme (optional)" options={(lk?.schemes || []).map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Field>}
+          <Button variant="gold" icon={Upload} disabled={!rows.length} loading={busy} onClick={run}>Import {rows.length || ''} rows</Button>
         </div>
         <p className="mt-2 text-[11px] text-ink-500">Loans are imported as opening (old) entries, so today's cash is not changed. One CSV row per jewel item; rows with the same loan_no become one loan. Import customers first.</p>
       </Card>

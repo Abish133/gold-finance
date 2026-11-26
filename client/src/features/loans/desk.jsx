@@ -93,8 +93,23 @@ export const Chip = ({ children, tone = 'ink' }) => (
   }[tone])}>{children}</span>
 );
 
-export const interestTypeLabel = (t) => (t === 'COMPOUND' ? 'Compound Interest' : 'Flat Interest Calculation');
-export const INTEREST_TYPES = [{ value: 'COMPOUND', label: 'Compound Interest' }, { value: 'SIMPLE', label: 'Flat Interest Calculation' }];
+// SIMPLE = flat (whole months on the loan amount) · SIMPLE_DAYS = simple interest by exact days on the balance (÷ 365)
+export const interestTypeLabel = (t) => (t === 'COMPOUND' ? 'Compound Interest' : t === 'SIMPLE_DAYS' ? 'Simple Interest (by days)' : 'Flat Interest Calculation');
+export const interestTypeShort = (t) => (t === 'COMPOUND' ? 'Compound' : t === 'SIMPLE_DAYS' ? 'Simple' : 'Flat');
+export const INTEREST_TYPES = [{ value: 'COMPOUND', label: 'Compound Interest' }, { value: 'SIMPLE', label: 'Flat Interest Calculation' }, { value: 'SIMPLE_DAYS', label: 'Simple Interest (by days)' }];
+/** the scheme as the loan counts it: Simple Interest always goes by exact days */
+export const countingScheme = (scheme, interestType) => scheme && { ...scheme, rate_type: 'YEARLY', simple_days: interestType === 'SIMPLE_DAYS' };
+
+/** A rate as % a year (the loan screens' rate box): % a month × 12. */
+export const yearlyRate = (rate, rateType) => round2(n(rate) * (rateType === 'MONTHLY' ? 12 : 1));
+
+/** Scheme is optional on a loan. With none chosen the server uses this one (same order as defaultScheme in loans.service):
+ *  GL000, else the first MyBook scheme, else the first scheme. */
+export const defaultSchemeOf = (schemes = []) => {
+  const active = schemes.filter((s) => s.is_active === undefined || Number(s.is_active) === 1);
+  const byId = [...active].sort((a, b) => a.id - b.id);
+  return byId.find((s) => s.code === 'GL000') || byId.find((s) => s.calc_mode === 'MYBOOK') || byId[0] || null;
+};
 
 /** How a scheme counts the time for the loan's interest (Masters → Loan Schemes → "Calculate by"), in plain words. */
 export const schemeCounting = (scheme, settings) => {
@@ -104,6 +119,9 @@ export const schemeCounting = (scheme, settings) => {
   const half = settings?.MONTH_ROUND_HALF_DAYS != null ? n(settings.MONTH_ROUND_HALF_DAYS) : 15;
   const yearly = scheme.rate_type !== 'MONTHLY';
   const extra = [minDays > 0 && `minimum ${minDays} days`, grace > 0 && `${grace} grace day${grace > 1 ? 's' : ''} not charged`].filter(Boolean);
+  if (scheme.simple_days) {
+    return { mode: 'Days', text: 'as simple interest by exact days on the balance - a day = yearly rate ÷ 365; a part payment lowers it from that day', example: '₹1,00,000 at 18% for 45 days = ₹2,219', extra };
+  }
   if (scheme.calc_mode === 'MYBOOK') {
     return { mode: 'Months', text: 'by months - every started month is a full month (minimum 1 month)', example: '40 days = 2 months', extra };
   }

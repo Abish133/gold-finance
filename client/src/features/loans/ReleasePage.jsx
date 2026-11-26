@@ -11,7 +11,7 @@ import { usePrinter } from '@/features/print/usePrinter';
 import { api } from '@/lib/api';
 import { amount, date, money, n, round2, today, weight } from '@/lib/format';
 import { whatsappAfterSave } from '@/lib/whatsapp';
-import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, PaymentsGrid, useLoan, useApproval, PayDrawer, LoanHead, ItemsSummary, Chip, loanCustomer, fineRate } from './desk';
+import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, PaymentsGrid, useLoan, useApproval, PayDrawer, LoanHead, ItemsSummary, Chip, loanCustomer, fineRate, interestTypeShort } from './desk';
 import { LoanDetailsDrawer } from './LoanDetailsDrawer';
 import { useInterestChoice, InterestChoice } from './InterestChoice';
 
@@ -108,7 +108,7 @@ export default function ReleasePage() {
         center={<>
           <Panel title="Loan" bodyClassName="flex flex-col p-0" className="[&>header]:hidden">
             <LoanHead loan={l} chips={<>{l?.bank_pledge_id ? <Chip tone="violet">At bank</Chip> : <Chip tone="green">In hand</Chip>}<Chip tone="gold">{c ? `${Math.max(1, c.monthsDue)} month${c.monthsDue > 1 ? 's' : ''}` : ''}</Chip>{!open && <Chip tone="red">{l?.status}</Chip>}</>}
-              cells={[['Loan date', l && date(l.loan_date)], ['Loan amount', l && money(l.principal)], [`Interest · ${l ? (l.interest_type === 'COMPOUND' ? 'Compound' : 'Flat') : ''}`, l && `${n(l.interest_rate)}% ${l.rate_type === 'MONTHLY' ? 'p.m.' : 'p.a.'}`],
+              cells={[['Loan date', l && date(l.loan_date)], ['Loan amount', l && money(l.principal)], [`Interest · ${l ? interestTypeShort(l.interest_type) : ''}`, l && `${n(l.interest_rate)}% ${l.rate_type === 'MONTHLY' ? 'p.m.' : 'p.a.'}`],
                 ['Running', l && (() => { const m = dayjs(d).diff(dayjs(l.loan_date), 'month'); return `${m} m ${dayjs(d).diff(dayjs(l.loan_date).add(m, 'month'), 'day')} d`; })()]]} />
             <div className="flex-1 overflow-x-auto">
               <table className="w-full text-[13px]">

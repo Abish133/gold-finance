@@ -10,7 +10,7 @@ import { usePrinter } from '@/features/print/usePrinter';
 import { api } from '@/lib/api';
 import { amount, date, money, n, round2, today, weight } from '@/lib/format';
 import { useInterestChoice, InterestChoice } from './InterestChoice';
-import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, LtvBar, useLoan, PayDrawer, LoanHead, ItemsSummary, Chip, loanCustomer, fineRate } from './desk';
+import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, LtvBar, useLoan, PayDrawer, LoanHead, ItemsSummary, Chip, loanCustomer, fineRate, interestTypeShort } from './desk';
 
 /** Top-up Loan (desktop: frmTopUp) - extra amount on the same loan number within allowed days. */
 export default function TopUpPage() {
@@ -76,7 +76,7 @@ export default function TopUpPage() {
         center={<>
           <Panel title="Loan" bodyClassName="flex flex-col p-0" className="[&>header]:hidden">
             <LoanHead loan={l} chips={<Chip tone={tooLate ? 'red' : 'green'}>{within ? `Day ${dayNo} of ${within} · ${tooLate ? 'not allowed' : 'allowed'}` : 'Allowed'}</Chip>}
-              cells={[['Loan date', l && date(l.loan_date)], ['First amount', l && money(l.principal)], [`Interest · ${l ? (l.interest_type === 'COMPOUND' ? 'Compound' : 'Flat') : ''}`, l && `${n(l.interest_rate)}% ${l.rate_type === 'MONTHLY' ? 'p.m.' : 'p.a.'}`], ['Running', c && `${c.elapsedDays} days`]]} />
+              cells={[['Loan date', l && date(l.loan_date)], ['First amount', l && money(l.principal)], [`Interest · ${l ? interestTypeShort(l.interest_type) : ''}`, l && `${n(l.interest_rate)}% ${l.rate_type === 'MONTHLY' ? 'p.m.' : 'p.a.'}`], ['Running', c && `${c.elapsedDays} days`]]} />
             <div className="flex-1 overflow-x-auto">
               <table className="w-full text-[13px]"><thead className="navy-gradient text-white"><tr><th className="px-2 py-2 text-left">#</th><th className="px-2 text-left">Item</th><th className="px-2 text-left">Metal</th><th className="px-2 text-right">Pcs</th><th className="px-2 text-right">Gross</th><th className="px-2 text-right">Net wt</th><th className="px-2 text-right">Purity</th><th className="px-2 text-right">Value today</th></tr></thead>
                 <tbody className="divide-y divide-ink-200">{(full?.items || []).map((i, k) => <tr key={i.id}><td className="px-2 py-1.5">{k + 1}</td><td className="px-2 font-semibold">{i.item_name}</td><td className="px-2"><Chip tone="gold">{i.metal_code || l.loan_on}</Chip></td><td className="num px-2 text-right">{i.pcs}</td><td className="num px-2 text-right">{weight(i.gross_wt)}</td><td className="num px-2 text-right">{weight(i.net_wt)}</td><td className="num px-2 text-right">{n(i.purity)}</td><td className="num px-2 text-right">{amount(i.value)}</td></tr>)}

@@ -9,6 +9,7 @@ import clsx from 'clsx';
 import { Button, Drawer } from '@/components/ui';
 import { ImagePreview } from '@/components/common/ImagePreview';
 import { amount, date, n, weight } from '@/lib/format';
+import { interestTypeShort } from './desk';
 
 const STATUS = { OPEN: ['Pending', 'bg-blue-600'], CLOSED: ['Released', 'bg-emerald-600'], RENEWED: ['Re-loaned', 'bg-sky-600'], AUCTIONED: ['Auctioned', 'bg-rose-600'], CANCELLED: ['Cancelled', 'bg-ink-500'] };
 /** label-over-value cell, used in the compact grids */
@@ -104,7 +105,7 @@ export function LoanDetailsDrawer({ full, onClose }) {
             <Box title="Loan">
               <div className="grid grid-cols-2 sm:grid-cols-5">
                 <Cell k="Loan date" v={date(l.loan_date)} /><Cell k="Bill book no" v={l.manual_bill_no} /><Cell k="Loan amount" v={amount(l.principal)} />
-                <Cell k="Interest" v={`${n(l.interest_rate).toFixed(2)}% ${l.rate_type === 'MONTHLY' ? 'p.m.' : 'p.a.'} · ${l.interest_type === 'COMPOUND' ? 'Compound' : 'Flat'}`} />
+                <Cell k="Interest" v={`${n(l.interest_rate).toFixed(2)}% ${l.rate_type === 'MONTHLY' ? 'p.m.' : 'p.a.'} · ${interestTypeShort(l.interest_type)}`} />
                 <Cell k="Adv. interest" v={amount(l.advance_interest)} />
                 <Cell k="Gross / net wt" v={`${weight(tot.g)} / ${weight(tot.net)} g`} /><Cell k="Item value" v={amount(tot.v || l.market_value)} /><Cell k="Settle before" v={date(l.due_date)} />
                 <Cell k="Part payments" v={parts.length ? `${parts.length} · ${amount(parts.reduce((acc, t) => acc - n(t.principal_amount), 0))}` : 'None'} />

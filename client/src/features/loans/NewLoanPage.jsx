@@ -18,7 +18,7 @@ import { api } from '@/lib/api';
 import { money, amount, n, round2, today, weight, date } from '@/lib/format';
 import { whatsappAfterSave } from '@/lib/whatsapp';
 import { useInterestChoice, InterestChoice } from './InterestChoice';
-import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, ItemPhotoPanel, ItemEntry, ItemsTable, LtvBar, CustomerCard, CustomerLedgerDrawer, computeItem, PayDrawer, INTEREST_TYPES, fineRate, SchemeCounting } from './desk';
+import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, ItemPhotoPanel, ItemEntry, ItemsTable, LtvBar, CustomerCard, CustomerLedgerDrawer, computeItem, PayDrawer, INTEREST_TYPES, fineRate, SchemeCounting, defaultSchemeOf, countingScheme } from './desk';
 import { NeedBranch } from '@/components/common/NeedBranch';
 import { addRecentRecord } from '@/lib/recent';
 
@@ -277,11 +277,14 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const rates = { gold: isOld ? f.gold_rate : fineRate(todayGold), silver: isOld ? f.silver_rate : fineRate(todaySilver) };
 
   const schemes = (lk?.schemes || []).filter((s) => loanOn === 'MIX' || !s.metal_id || s.metal_id === (loanOn === 'SILVER' ? silverM?.id : goldM?.id));
-  const scheme = schemes.find((s) => String(s.id) === String(schemeId)) || schemes[0];
+  // scheme is optional: empty by default; with none chosen the loan follows the default scheme's rules (rate, LTV, counting)
+  const chosen = schemes.find((s) => String(s.id) === String(schemeId));
+  const scheme = chosen || defaultSchemeOf(lk?.schemes);
   useEffect(() => {
     if (!scheme) return;
-    setSchemeId(String(scheme.id));
-    set({ interest_rate: parseSlabs(scheme.slabs)[0]?.rate ?? '', interest_type: f.interest_type || settings?.DEFAULT_INTEREST_TYPE || 'SIMPLE',
+    // the rate box is % a year: a % a month scheme rate is shown × 12 (1.5% p.m. -> 18% p.a.)
+    const sr = parseSlabs(scheme.slabs)[0]?.rate;
+    set({ interest_rate: sr == null ? '' : String(scheme.rate_type === 'MONTHLY' ? round2(n(sr) * 12) : n(sr)), interest_type: f.interest_type || settings?.DEFAULT_INTEREST_TYPE || 'SIMPLE',
       due_date: dayjs(f.loan_date).add(scheme.tenure_months || 12, 'month').format('YYYY-MM-DD') });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scheme?.id, settings?.DEFAULT_INTEREST_TYPE]);
@@ -294,13 +297,13 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const eligible = Math.floor((tot.value * ltvMax) / 100 / roundTo) * roundTo;
   const principal = n(f.principal);
   const ltv = tot.value ? (principal / tot.value) * 100 : 0;
-  const monthlyRate = scheme?.rate_type === 'MONTHLY' ? n(f.interest_rate) / 100 : n(f.interest_rate) / 100 / 12;
+  const monthlyRate = n(f.interest_rate) / 100 / 12;   // rate box is % a year
   const perMonth = round2(principal * monthlyRate);
   const advMonths = n(scheme?.advance_interest_months) || 1;
   // advance interest: Auto (scheme months, on / off by default in Settings > Loan) or Manual (months / days / amount) or None
   const icAdv = useInterestChoice({ basis: 'ADVANCE', settings, allowNone: true,
     defaultMode: settings?.DEFAULT_ADVANCE_INTEREST === '0' ? 'NONE' : 'AUTO', resetKey: `${resetN}-${settings?.DEFAULT_ADVANCE_INTEREST}`,
-    monthly: Math.round(principal * monthlyRate), loanRate: round2(scheme?.rate_type === 'MONTHLY' ? n(f.interest_rate) : n(f.interest_rate) / 12), base: principal,
+    monthly: Math.round(principal * monthlyRate), loanRate: round2(n(f.interest_rate) / 12), base: principal,
     auto: Math.round(perMonth * advMonths), autoLabel: `${advMonths} month${advMonths > 1 ? 's' : ''}`, defaultMonths: advMonths, defaultDays: 30,
     rateLabel: 'Advance rate (only for this advance)', rateSource: 'Loan Int. % above' });
   const advance = icAdv.interest;
@@ -311,17 +314,17 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const [till, setTill] = useState(null);
   useEffect(() => {
     if (!isOld || !principal || !scheme) return setTill(null);
-    const t = setTimeout(() => api.post('/loans/calculate', { principal, loan_date: f.loan_date, as_of: today(), scheme_id: scheme.id, rate: f.interest_rate, interest_type: f.interest_type })
+    const t = setTimeout(() => api.post('/loans/calculate', { principal, loan_date: f.loan_date, as_of: today(), scheme_id: chosen?.id, default_scheme: !chosen, rate: f.interest_rate, rate_type: 'YEARLY', interest_type: f.interest_type })
       .then((r) => setTill(r.data[0])).catch(() => {}), 400);
     return () => clearTimeout(t);
   }, [isOld, principal, f.loan_date, scheme?.id, f.interest_rate, f.interest_type]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const save = useMutation({
     mutationFn: ({ payments = [], book } = {}) => api.post(isOld ? '/loans/old' : '/loans', {
-      customer_id: customer?.id, scheme_id: Number(schemeId), loan_on: loanOn, interest_type: f.interest_type,
+      customer_id: customer?.id, scheme_id: chosen ? chosen.id : null, loan_on: loanOn, interest_type: f.interest_type,
       rate_per_gram: n(rates.gold), silver_rate: n(rates.silver),
       items: rows.map(({ key, metal, ...r }) => ({ ...r, metal_id: metal === 'SILVER' ? silverM?.id : goldM?.id, rate_basis: 100 })),
-      principal, interest_rate: n(f.interest_rate), doc_charges: doc, advance_interest: advance, other_charges: n(f.other_charges),
+      principal, interest_rate: n(f.interest_rate), rate_type: 'YEARLY', doc_charges: doc, advance_interest: advance, other_charges: n(f.other_charges),
       loan_date: f.loan_date, due_date: f.due_date, manual_bill_no: book ?? f.manual_bill_no, remarks: f.remarks, item_photo: photo, loan_no: f.loan_no, payments: isOld ? [] : payments,
     }),
     onSuccess: (r) => {
@@ -358,7 +361,7 @@ export default function NewLoanPage({ mode = 'NEW' }) {
     if (!isOld && principal > eligible && settings?.ALLOW_LOAN_ABOVE_ELIGIBLE !== '1' && scheme?.calc_mode !== 'MYBOOK') return toast.error(`Loan amount is above the eligible amount ${money(eligible)}`);
     if (ltvWarn && ltv > ltvWarn) setLtvAsk(true); else proceed();
   };
-  const printEstimate = () => printElement(<LoanEstimate company={company} customer={customer} scheme={scheme} items={rows} rates={rates}
+  const printEstimate = () => printElement(<LoanEstimate company={company} customer={customer} scheme={scheme && { ...scheme, rate_type: 'YEARLY' }} items={rows} rates={rates}
     values={{ principal, eligible, value: tot.value, ltv, rate: f.interest_rate, perMonth, advance, doc, netPay, due: f.due_date, loanOn }} />, { title: 'Loan estimate' });
   useKeys({
     f1: () => setNewCust(true), f2: trySave, 'ctrl+e': () => rows.length && printEstimate(), f6: () => icAdv.set({ mode: icAdv.mode === 'NONE' ? 'AUTO' : 'NONE' }), 'ctrl+n': clear,
@@ -371,17 +374,17 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const right = (
     <Panel title="Loan" bodyClassName="flex flex-col gap-2">
       <div className="space-y-2">
-        <Field label="Scheme"><Select prefix={<Layers className="size-3.5" />} value={schemeId} onChange={(e) => setSchemeId(e.target.value)} options={schemes.map((s) => ({ value: s.id, label: `${s.code} · ${s.name} (${n(s.ltv_percent)}%)` }))} /></Field>
+        <Field label="Scheme (optional)"><Select prefix={<Layers className="size-3.5" />} value={chosen ? String(chosen.id) : ''} onChange={(e) => setSchemeId(e.target.value)} placeholder="No scheme" options={schemes.map((s) => ({ value: s.id, label: `${s.code} · ${s.name} (${n(s.ltv_percent)}%)` }))} /></Field>
         <Field label="Loan amount (₹)" error={principal > eligible && settings?.ALLOW_LOAN_ABOVE_ELIGIBLE !== '1' && scheme?.calc_mode !== 'MYBOOK' ? `Above eligible ${money(eligible)}` : null}>
           <div className="flex gap-1"><Input prefix={<IndianRupee className="size-4" />} type="number" className="h-12 text-xl font-bold" value={f.principal} onChange={(e) => set({ principal: e.target.value })} />
             <Button variant="soft" className="h-12" onClick={() => set({ principal: String(eligible) })} title="Use eligible amount">Max</Button></div>
         </Field>
         <div className="grid grid-cols-2 gap-2">
-          <Field label={`Loan Int. % ${scheme?.rate_type === 'MONTHLY' ? 'P.M.' : 'P.A.'}`} hint="the loan's rate - every month till release"><Input prefix={<Percent className="size-3.5" />} type="number" step="0.01" value={f.interest_rate} onChange={(e) => set({ interest_rate: e.target.value })} /></Field>
+          <Field label="Loan Int. % P.A." hint={n(f.interest_rate) ? `= ${round2(n(f.interest_rate) / 12)}% a month` : 'the loan\'s rate a year'}><Input prefix={<Percent className="size-3.5" />} type="number" step="0.01" value={f.interest_rate} onChange={(e) => set({ interest_rate: e.target.value })} /></Field>
           <Field label="Interest type"><Select prefix={<TrendingUp className="size-3.5" />} value={f.interest_type} onChange={(e) => set({ interest_type: e.target.value })} options={INTEREST_TYPES} /></Field>
           <Field label="Doc. charges"><Input prefix={<Receipt className="size-3.5" />} type="number" value={f.doc_charges} onChange={(e) => set({ doc_charges: e.target.value })} /></Field>
         </div>
-        <SchemeCounting scheme={scheme} settings={settings} />
+        <SchemeCounting scheme={countingScheme(scheme, f.interest_type)} settings={settings} />
         <InterestChoice ic={icAdv} title="Advance interest (F6)" />
         <LtvBar value={ltv} max={ltvMax} safe={settings?.LTV_SAFE_PERCENT} warn={settings?.LTV_WARN_PERCENT} suffix="of value" />
         <div className="overflow-hidden rounded-md border border-ink-200 text-[13px] dark:border-ink-800 [&>div]:flex [&>div]:items-center [&>div]:justify-between [&>div]:gap-3 [&>div]:px-2.5 [&>div:not(:last-child)]:border-b [&>div]:border-ink-100 dark:[&>div]:border-ink-800">

@@ -43,6 +43,7 @@ export default function PartPaymentPage() {
   const [days, setDays] = useState('');
   const [intAmt, setIntAmt] = useState('');
   const [partAmt, setPartAmt] = useState('');
+  const [extraAmt, setExtraAmt] = useState('');   // extra interest in ₹ on top of the months / days / amount interest
   const [rateText, setRateText] = useState('');
   const [rateUnit, setRateUnit] = useState('PM');   // % a month (loan's unit) / % a year / % a day / ₹ a day / ₹ a month
   const [rateTouched, setRateTouched] = useState(false);   // the rate counts only once it is typed
@@ -53,7 +54,7 @@ export default function PartPaymentPage() {
   const l = full?.loan;
   const c = full?.calc;
 
-  const reset = () => { setMode('MONTHS'); setMonths(0); setDays(''); setIntAmt(''); setPartAmt(''); setRateText(''); setRateUnit('PM'); setRateTouched(false); setLines([]); setPay({ mode: 'CASH', amount: '', reference: '', bank_account_id: '' }); };
+  const reset = () => { setMode('MONTHS'); setMonths(0); setDays(''); setIntAmt(''); setPartAmt(''); setExtraAmt(''); setRateText(''); setRateUnit('PM'); setRateTouched(false); setLines([]); setPay({ mode: 'CASH', amount: '', reference: '', bank_account_id: '' }); };
   useEffect(reset, [loanId]);
   // desktop: opens with all due months ready to pay
   useEffect(() => { if (c) { setMonths(Math.max(0, (c.monthsDue || 0) - (c.monthsPaid || 0))); setRateText(String(round2(c.rateType === 'MONTHLY' ? n(c.rate) : n(c.rate) / 12))); } }, [loanId, !!c]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -86,7 +87,9 @@ export default function PartPaymentPage() {
   const paidBase = l ? dayjs(l.loan_date).add(paidMonths, 'month').add(leftDays, 'day') : null;
   const dayCount = Math.max(0, Math.floor(n(days)));
   const monthsCredit = mode === 'MONTHS' && months > 0 ? Math.min(credit, round2(months * monthly)) : 0;
-  const interest = !canInt ? 0 : mode === 'MONTHS' ? round2(months * monthly - monthsCredit) : mode === 'DAYS' ? Math.round(perDay * dayCount) : round2(Math.max(0, n(intAmt)));
+  const baseInterest = !canInt ? 0 : mode === 'MONTHS' ? round2(months * monthly - monthsCredit) : mode === 'DAYS' ? Math.round(perDay * dayCount) : round2(Math.max(0, n(intAmt)));
+  const extra = canInt ? round2(Math.max(0, n(extraAmt))) : 0;
+  const interest = round2(baseInterest + extra);
   const part = canPart ? round2(Math.max(0, n(partAmt))) : 0;
   // why this loan cannot take an entry here (closed loan, All Branches selected)
   const loanBranchName = l ? (user?.branches || []).find((b) => String(b.id) === String(l.branch_id))?.name || l.branch_name : '';
@@ -94,8 +97,9 @@ export default function PartPaymentPage() {
   const total = round2(interest + part);
   const received = round2(lines.reduce((s, x) => s + n(x.amount), 0));
   const balance = round2(total - received);
+  // paid-up date comes from the months / days / amount interest; the added ₹ does not move it
   const paidUpTo = !paidBase || (interest <= 0 && !(mode === 'MONTHS' && months > 0)) ? null
-    : (mode === 'MONTHS' ? dayjs(l.loan_date).add(paidMonths + months, 'month') : paidBase.add(mode === 'DAYS' ? dayCount : (sysPerDay > 0 ? Math.round(interest / sysPerDay) : 0), 'day')).format('YYYY-MM-DD');
+    : (mode === 'MONTHS' ? dayjs(l.loan_date).add(paidMonths + months, 'month') : paidBase.add(mode === 'DAYS' ? dayCount : (sysPerDay > 0 ? Math.round(baseInterest / sysPerDay) : 0), 'day')).format('YYYY-MM-DD');
   const daysTooFew = mode === 'DAYS' && dayCount > 0 && minDays > 0 && dayCount < minDays;
   const strip = useMemo(() => Array.from({ length: Math.max(12, paidMonths + months + 1, c?.monthsDue || 0) }, (_, i) => {
     const m = i + 1;
@@ -127,9 +131,9 @@ export default function PartPaymentPage() {
     const how = {
       interest_amount: interest, interest_upto: paidUpTo,
       months_paid: mode === 'MONTHS' && interest > 0 ? months : 0,
-      interest_days: mode === 'DAYS' && interest > 0 ? dayCount : undefined,
-      interest_rate: mode !== 'AMOUNT' && interest > 0 && rateTyped ? ratePct : undefined,
-      interest_rate_unit: mode !== 'AMOUNT' && interest > 0 && rateTyped ? rateUnit : undefined,
+      interest_days: mode === 'DAYS' && interest > 0 && dayCount > 0 ? dayCount : undefined,
+      interest_rate: mode !== 'AMOUNT' && baseInterest > 0 && rateTyped ? ratePct : undefined,
+      interest_rate_unit: mode !== 'AMOUNT' && baseInterest > 0 && rateTyped ? rateUnit : undefined,
     };
     setSaving(true);
     try {
@@ -159,7 +163,7 @@ export default function PartPaymentPage() {
     f2: () => canInt && pickMode(MODES_INT[(MODES_INT.indexOf(mode) + 1) % MODES_INT.length]), f3: () => document.getElementById('part-amount')?.focus(),
     '+': () => mode === 'MONTHS' && setMonths((m) => m + 1), '-': () => mode === 'MONTHS' && setMonths((m) => Math.max(0, m - 1)),
     f4: addLine, f5: () => { setSp({}); setQ(''); }, f10: () => save(true), escape: () => navigate('/'),
-  }, [l, months, mode, days, intAmt, partAmt, rateText, rateUnit, rateTouched, lines, pay, total]);
+  }, [l, months, mode, days, intAmt, partAmt, extraAmt, rateText, rateUnit, rateTouched, lines, pay, total]);
 
   const banks = (lk?.banks || []).map((b) => ({ value: b.id, label: b.bank_name }));
   const cell = { adv: 'bg-violet-200 text-violet-900', paid: 'bg-emerald-200 text-emerald-900', now: 'bg-ink-900 text-white', due: 'bg-rose-100 text-rose-800', not: 'bg-ink-100 text-ink-400' };
@@ -332,8 +336,18 @@ export default function PartPaymentPage() {
           <div className="rounded-md border border-ink-200 px-2.5 py-0.5 dark:border-ink-800 [&>div]:py-0.5 [&>div]:text-[13px]">
             {monthsCredit > 0 && <Line label={`${months} × ₹${amount(monthly)} a month`} value={amount(round2(months * monthly))} tone="text-ink-500" />}
             {monthsCredit > 0 && <Line label={`Less part of a month already paid (${leftDays} days)`} value={`− ${amount(monthsCredit)}`} tone="text-ink-500" />}
-            <Line label={monthsCredit > 0 ? 'Interest now' : mode === 'AMOUNT' ? 'Interest' : mode === 'DAYS' ? `${dayCount} days × ₹${amount(perDay)} a day` : `${months} × ₹${amount(monthly)} a month`} value={amount(interest)} bold />
+            <Line label={monthsCredit > 0 ? 'Interest now' : mode === 'AMOUNT' ? 'Interest' : mode === 'DAYS' ? `${dayCount} days × ₹${amount(perDay)} a day` : `${months} × ₹${amount(monthly)} a month`} value={amount(baseInterest)} bold={extra <= 0} tone={extra > 0 ? 'text-ink-500' : undefined} />
+            {extra > 0 && <Line label="+ Added interest" value={amount(extra)} tone="text-ink-500" />}
+            {extra > 0 && <Line label="Interest total" value={amount(interest)} bold />}
             <Line label="Paid up to (after save)" value={paidUpTo ? date(paidUpTo) : '-'} tone="text-ink-500" />
+          </div>
+          {/* ---------- add interest in ₹: added to the months / days / amount interest */}
+          <div className="mt-0.5 grid grid-cols-[1fr_140px] items-center gap-2">
+            <div className="min-w-0 leading-tight">
+              <p className="text-[10px] font-bold tracking-wider text-ink-500 uppercase">Add interest (₹)</p>
+              <p className="truncate text-[11px] text-ink-500">{extra > 0 ? <>Interest {amount(baseInterest)} + {amount(extra)} = <b className="text-navy-900 dark:text-white">{amount(interest)}</b></> : 'optional · added to the interest'}</p>
+            </div>
+            <Input id="extra-interest" type="number" min="0" aria-label="Add interest in rupees" className="!h-9 text-right text-[15px] font-bold" value={extraAmt} onChange={(e) => setExtraAmt(e.target.value)} onFocus={(e) => e.target.select()} placeholder="0" />
           </div>
           </>}
 

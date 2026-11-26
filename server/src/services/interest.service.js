@@ -9,7 +9,10 @@ import { round2, roundTo, num } from '#utils/money.js';
  *                  MYBOOK -> the desktop MyBook rules (see mybookInterest below)
  *   slab_mode      FROM_LOAN_DATE -> slab reached applies to the whole period (as on the printed bill)
  *                  STEPPED        -> every slab period charged at its own rate
- *   interest_type  SIMPLE | COMPOUND -> unpaid interest is added to the base every `compoundMonths`
+ *   interest_type  SIMPLE      -> flat (MyBook: whole months on the loan amount)
+ *                  COMPOUND    -> unpaid interest is added to the base every `compoundMonths`
+ *                  SIMPLE_DAYS -> simple interest by exact days on the balance, whatever the scheme counts by:
+ *                                 balance x rate x days / 365 (a part payment lowers it from that day)
  *   slabs          [{ upto_months: 3, rate: 15 }, ..., { upto_months: null, rate: 24 }]
  */
 
@@ -96,13 +99,16 @@ const mybookInterest = ({ loan, scheme, txns, asOf, options }) => {
   };
 };
 
+export const INTEREST_TYPE_KEYS = ['SIMPLE', 'COMPOUND', 'SIMPLE_DAYS'];
+
 export const calculateInterest = ({ loan, scheme = {}, txns = [], asOf, options = {} }) => {
-  if ((scheme.calc_mode || options.calcMode) === 'MYBOOK') return mybookInterest({ loan, scheme, txns, asOf, options });
+  const daysSimple = loan.interest_type === 'SIMPLE_DAYS';   // simple interest: exact days on the balance, any scheme
+  if (!daysSimple && (scheme.calc_mode || options.calcMode) === 'MYBOOK') return mybookInterest({ loan, scheme, txns, asOf, options });
   const halfDays = num(options.monthRoundHalfDays, 15);
   const roundStep = num(options.roundInterestTo, 1);
   const compoundMonths = Math.max(1, num(options.compoundMonths, 12));
   const rateType = loan.rate_type || scheme.rate_type || 'YEARLY';
-  const calcMode = scheme.calc_mode || 'DAYS';
+  const calcMode = daysSimple ? 'DAYS' : scheme.calc_mode || 'DAYS';
   const slabMode = scheme.slab_mode || 'FROM_LOAN_DATE';
   const compound = (loan.interest_type || scheme.interest_type) === 'COMPOUND';
   const minDays = num(scheme.min_days, 0);
@@ -130,6 +136,7 @@ export const calculateInterest = ({ loan, scheme = {}, txns = [], asOf, options 
   }
   // per-day factor for a rate
   const dayFactor = (rate) => {
+    if (daysSimple) return (rateType === 'MONTHLY' ? rate * 12 : rate) / 100 / 365;   // always a 365-day year
     if (calcMode === 'MONTHS') return rateType === 'MONTHLY' ? rate / 100 / 30 : rate / 100 / 360;
     return rateType === 'MONTHLY' ? rate / 100 / 30 : rate / 100 / 365;
   };
@@ -192,7 +199,7 @@ export const calculateInterest = ({ loan, scheme = {}, txns = [], asOf, options 
   return {
     asOf: dayjs(end).format('YYYY-MM-DD'),
     elapsedDays, chargeDays, months, monthsElapsed: round2(monthsElapsed),
-    rate: currentSlab.rate, rateType, interestType: compound ? 'COMPOUND' : 'SIMPLE', slabs, segments,
+    rate: currentSlab.rate, rateType, interestType: daysSimple ? 'SIMPLE_DAYS' : compound ? 'COMPOUND' : 'SIMPLE', slabs, segments,
     principalOutstanding: outstanding, capitalised: round2(capitalised),
     totalInterest, interestPaid, interestDue, excessInterest, penalDue, overdueDays, isOverdue,
     totalPayable: round2(outstanding + interestDue + penalDue),

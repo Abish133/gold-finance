@@ -206,7 +206,7 @@ router.post('/import', permit('s_import', 'add'), requireBranch, async (req, res
       } catch (e) { result.skipped += 1; result.errors.push({ row: i + 2, error: e.message }); }
     }
   } else if (type === 'loans') {
-    if (!scheme_id) throw ApiError.badRequest('Select the scheme for imported loans');
+    // scheme optional: none chosen = the default scheme (see loadScheme)
     const groups = {};
     for (const [i, r] of rows.entries()) (groups[r.loan_no || `row${i}`] ||= []).push({ ...r, __row: i + 2 });
     for (const list of Object.values(groups)) {
@@ -216,7 +216,7 @@ router.post('/import', permit('s_import', 'add'), requireBranch, async (req, res
           { b: req.branchId, p: String(r.customer_phone || ''), n: Number(r.customer_no) || -1 });
         if (!cust) throw new Error('customer not found (import customers first)');
         await createLoan({ ...req, body: {} }, {
-          customer_id: cust.id, scheme_id, loan_no: r.loan_no, loan_date: dayjs(r.loan_date).format('YYYY-MM-DD'), principal: num(r.amount), interest_rate: r.rate,
+          customer_id: cust.id, scheme_id: scheme_id || null, loan_no: r.loan_no, loan_date: dayjs(r.loan_date).format('YYYY-MM-DD'), principal: num(r.amount), interest_rate: r.rate,
           manual_bill_no: r.bill_book_no || String(r.loan_no), skipEligibility: true, rate_per_gram: num(r.rate_per_gram) || 1, interest_type: r.interest_type,
           items: list.map((x) => ({ item_name: x.item_name || 'Jewel', pcs: x.pcs || 1, gross_wt: x.gross_wt, stone_wt: x.stone_wt || 0, purity: x.purity || 91.6, rate_per_gram: num(x.rate_per_gram) || 1 })),
         }, 'OLD').catch((e) => { throw e; });

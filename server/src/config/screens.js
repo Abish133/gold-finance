@@ -5,6 +5,8 @@
  */
 export const SCREENS = [
   { key: 'dashboard', group: 'Dashboard', label: 'Dashboard' },
+  // the two rows of figures on the dashboard (loans / releases / interest today, open loans, gold, LTV ...)
+  { key: 'dashboard_figures', group: 'Dashboard', label: 'Dashboard figures (top tiles)' },
 
   { key: 'customers', group: 'Customers', label: 'Customers' },
   { key: 'customer_blocked', group: 'Customers', label: 'Block / Unblock Customers' },

@@ -90,7 +90,7 @@ function ActionForm({ full, kind, onDone }) {
   useEffect(() => {
     setV({
       penal: cc.penalDue, discount: 0, charges: kind === 'RELEASE' ? postage : 0, principal: '', amount: '',
-      new_principal: cc.principalOutstanding, scheme_id: full.loan.scheme_id, add_interest: false,
+      new_principal: cc.principalOutstanding, scheme_id: '', add_interest: false,   // scheme optional: empty = keep the old loan's
     });
     setPayments([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -122,7 +122,7 @@ function ActionForm({ full, kind, onDone }) {
       if (kind === 'PART') return api.post(`/loans/${id}/part-payment`, { ...base, ...int, principal_amount: v.principal, discount: v.discount });
       if (kind === 'TOPUP') return api.post(`/loans/${id}/topup`, { ...base, ...int, amount: v.amount, charges: v.charges });
       if (kind === 'RELEASE') return api.post(`/loans/${id}/release`, { ...base, ...(ic.manual ? int : {}), penal_amount: v.penal, charges: v.charges, discount: v.discount, released_by_other: other.enabled ? other : null });
-      return api.post(`/loans/${id}/renew`, { ...oldInterest(base), ...(ic.manual ? int : {}), discount: v.discount, add_interest: v.add_interest, new_principal: v.add_interest ? undefined : v.new_principal, scheme_id: v.scheme_id });
+      return api.post(`/loans/${id}/renew`, { ...oldInterest(base), ...(ic.manual ? int : {}), discount: v.discount, add_interest: v.add_interest, new_principal: v.add_interest ? undefined : v.new_principal, scheme_id: v.scheme_id || null });
     }),
     onSuccess: (r) => {
       qc.invalidateQueries({ queryKey: ['/loans'] });
@@ -155,7 +155,7 @@ function ActionForm({ full, kind, onDone }) {
           <>
             <Checkbox checked={v.add_interest} onChange={(x) => s({ add_interest: x })} label="Add interest to new loan amount (customer pays nothing now)" />
             {!v.add_interest && <Field label="New loan amount"><Input type="number" prefix="₹" value={v.new_principal} onChange={(e) => s({ new_principal: e.target.value })} /></Field>}
-            <Field label="New scheme"><Select value={v.scheme_id} onChange={(e) => s({ scheme_id: e.target.value })} options={(lk?.schemes || []).map((x) => ({ value: x.id, label: `${x.code} · ${x.name}` }))} /></Field>
+            <Field label="New scheme (optional)" hint={!v.scheme_id ? `none chosen = same as old loan (${full.loan.scheme_code || ''})` : undefined}><Select value={v.scheme_id} placeholder="No scheme" onChange={(e) => s({ scheme_id: e.target.value })} options={(lk?.schemes || []).map((x) => ({ value: x.id, label: `${x.code} · ${x.name}` }))} /></Field>
           </>
         )}
         <InterestChoice ic={ic} title={kind === 'TOPUP' ? 'Interest deducted' : 'Interest'} approvalLimit={['RELEASE', 'RENEW'].includes(kind) ? n(settings?.DISCOUNT_APPROVAL_LIMIT) : 0} />

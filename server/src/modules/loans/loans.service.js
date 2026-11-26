@@ -9,7 +9,7 @@ import { audit } from '#services/audit.service.js';
 import { nextNumber } from '#services/sequence.service.js';
 import { getSettings, getCurrentFy } from '#services/settings.service.js';
 import { ensureDateOpen } from '#services/daycontrol.service.js';
-import { calculateInterest, eligibility, parseSlabs, itemValue } from '#services/interest.service.js';
+import { calculateInterest, eligibility, parseSlabs, itemValue, INTEREST_TYPE_KEYS } from '#services/interest.service.js';
 import { LEDGER, postVoucher, paymentLines, normalisePayments, voidSourceVouchers } from '#services/accounting.service.js';
 import { queueMessage } from '#services/message.service.js';
 
@@ -28,7 +28,25 @@ export const LOAN_SELECT = `SELECT l.*, c.customer_no, c.title AS customer_title
 const fmtBillNo = (fmt, { prefix, no, fy, branch }) =>
   (fmt || '{PREFIX}{NO}').replace('{PREFIX}', prefix || '').replace('{NO}', no).replace('{FY}', fy || '').replace('{BRANCH}', branch || '');
 
+/** The scheme a loan uses when none is chosen: the default GL000 (MyBook), else the first active MyBook scheme, else the first active one. */
+export const defaultScheme = async (db) => {
+  const s = await db.queryOne(`SELECT * FROM schemes WHERE is_active = 1
+    ORDER BY code = 'GL000' DESC, calc_mode = 'MYBOOK' DESC, id LIMIT 1`);
+  if (!s) throw ApiError.badRequest('No loan scheme found - add one in Masters → Loan Schemes');
+  return s;
+};
+
+/** The loan's rate unit and slabs: the screen may send the rate % a year (rate_type YEARLY) for a % a month scheme -
+ *  the slabs are then turned into the same unit so stepped rates stay right. */
+const schemeRates = (scheme, wanted) => {
+  const rateType = ['YEARLY', 'MONTHLY'].includes(wanted) ? wanted : scheme.rate_type;
+  const f = rateType === scheme.rate_type ? 1 : rateType === 'YEARLY' ? 12 : 1 / 12;
+  return { rateType, slabs: parseSlabs(scheme.slabs).map((s) => ({ ...s, rate: round2(num(s.rate) * f) })) };
+};
+
+/** the chosen scheme; no scheme chosen = the default scheme (scheme is optional on every loan screen) */
 const loadScheme = async (db, id) => {
+  if (!id) return defaultScheme(db);
   const s = await db.queryOne('SELECT * FROM schemes WHERE id = :id', { id });
   if (!s) throw ApiError.badRequest('Invalid scheme');
   return s;
@@ -228,7 +246,7 @@ export const createLoan = async (req, body, entryType = 'NEW') => {
   }
 
   const scheme = await loadScheme({ queryOne }, body.scheme_id);
-  const slabs = parseSlabs(scheme.slabs);
+  const { rateType, slabs } = schemeRates(scheme, body.rate_type);
   const metals = await query('SELECT id, code FROM metals');
   const metalById = Object.fromEntries(metals.map((m) => [m.id, m.code]));
   const goldId = metals.find((m) => m.code === 'GOLD')?.id;
@@ -262,7 +280,7 @@ export const createLoan = async (req, body, entryType = 'NEW') => {
   const docCharges = body.doc_charges != null && body.doc_charges !== ''
     ? round2(body.doc_charges)
     : round2((principal * num(scheme.doc_charge_percent)) / 100 + num(scheme.doc_charge_fixed));
-  const monthly = scheme.rate_type === 'MONTHLY' ? rate / 100 : rate / 100 / 12;
+  const monthly = rateType === 'MONTHLY' ? rate / 100 : rate / 100 / 12;
   const advance = body.advance_interest != null && body.advance_interest !== ''
     ? round2(body.advance_interest)
     : round2(roundTo(principal * monthly * num(scheme.advance_interest_months), num(settings.ROUND_INTEREST_TO, 1)));
@@ -309,7 +327,7 @@ export const createLoan = async (req, body, entryType = 'NEW') => {
       {
         branch_id: req.branchId, fy_id: fy.id, loan_no: loanNo, bill_no: billNo, manual: body.manual_bill_no || null, barcode,
         loan_date: date, due_date: dueDate, customer_id: customer.id, scheme_id: scheme.id, metal_id: metalId,
-        principal, rate, rate_type: scheme.rate_type, itype: body.interest_type === 'COMPOUND' ? 'COMPOUND' : 'SIMPLE', loan_on: loanOn,
+        principal, rate, rate_type: rateType, itype: INTEREST_TYPE_KEYS.includes(body.interest_type) ? body.interest_type : 'SIMPLE', loan_on: loanOn,
         grate: num(body.rate_per_gram) || null, srate: num(body.silver_rate) || null, slabs: JSON.stringify(slabs.map((s, i) => (i === 0 ? { ...s, rate } : s))),
         doc: docCharges, adv: advance, other: otherCharges, net,
         total_items: items.length, total_pcs: totals.total_pcs, gross_wt: totals.gross_wt, stone_wt: totals.stone_wt, net_wt: totals.net_wt,
@@ -569,7 +587,7 @@ export const renewLoan = async (req, id, body) => {
     const branch = await tx.queryOne('SELECT code, loan_prefix FROM branches WHERE id = :id', { id: loan.branch_id });
     const loanNo = await nextNumber(tx, { branchId: loan.branch_id, key: 'LOAN', fyId: seqFy });
     const billNo = fmtBillNo(settings.LOAN_NO_FORMAT, { prefix: branch.loan_prefix, no: loanNo, fy: fy.name, branch: branch.code });
-    const slabs = parseSlabs(scheme.slabs);
+    const { rateType, slabs } = schemeRates(scheme, body.rate_type);
     const rate = num(body.interest_rate, slabs[0].rate);
     const loanRate = num(body.rate_per_gram, loan.rate_per_gram);
     const silverRate = num(body.silver_rate, loan.silver_rate) || loanRate;   // silver items are valued at the silver rate
@@ -595,7 +613,7 @@ export const renewLoan = async (req, id, body) => {
        FROM loans WHERE id = :old`,
       { fy: fy.id, no: loanNo, bill: billNo, barcode: `${branch.code}${String(loanNo).padStart(6, '0')}`, d: date,
         due: dayjs(date).add(num(scheme.tenure_months, 12), 'month').format('YYYY-MM-DD'), scheme: scheme.id, p: newPrincipal, rate,
-        rt: scheme.rate_type, slabs: JSON.stringify(slabs.map((s, i) => (i === 0 ? { ...s, rate } : s))), doc: docCharges, adv: advance, net: Math.max(0, net),
+        rt: rateType, slabs: JSON.stringify(slabs.map((s, i) => (i === 0 ? { ...s, rate } : s))), doc: docCharges, adv: advance, net: Math.max(0, net),
         lr: loanRate, sr: silverRate, mb: billBook, mv: marketValue, el: eligible, rem: `Renewal of ${loan.bill_no}`, u: req.user.id, old: loan.id },
     );
     const newLoanId = r.insertId;
@@ -614,7 +632,7 @@ export const renewLoan = async (req, id, body) => {
         item_summary = (SELECT LEFT(GROUP_CONCAT(item_name SEPARATOR ', '), 300) FROM loan_items WHERE loan_id = l.id) WHERE l.id = :n`, { n: newLoanId });
     }
     await tx.query('UPDATE loans SET interest_type = :it, item_photo = COALESCE(:ph, item_photo) WHERE id = :n',
-      { n: newLoanId, it: body.interest_type === 'COMPOUND' || (!body.interest_type && loan.interest_type === 'COMPOUND') ? 'COMPOUND' : 'SIMPLE', ph: body.item_photo || null });
+      { n: newLoanId, it: INTEREST_TYPE_KEYS.includes(body.interest_type) ? body.interest_type : INTEREST_TYPE_KEYS.includes(loan.interest_type) ? loan.interest_type : 'SIMPLE', ph: body.item_photo || null });
     const open = await insertTxn(tx, req, { id: newLoanId, branch_id: loan.branch_id }, {
       date, type: 'DISBURSE', principal: newPrincipal, charges: docCharges, total: net, remarks: `Renewal of ${loan.bill_no}`,
     }, payments);
@@ -696,7 +714,7 @@ export const editLoan = async (req, id, body) => {
     if (!['OPEN'].includes(loan.status)) throw ApiError.badRequest('Only open loans can be edited');
     const set = {};
     for (const f of ['manual_bill_no', 'remarks', 'due_date', 'item_photo', 'customer_photo']) if (f in body) set[f] = body[f] || null;
-    if (body.interest_type && ['SIMPLE', 'COMPOUND'].includes(body.interest_type)) set.interest_type = body.interest_type;
+    if (INTEREST_TYPE_KEYS.includes(body.interest_type)) set.interest_type = body.interest_type;
     if (body.customer_id && Number(body.customer_id) !== loan.customer_id) {
       const c = await tx.queryOne('SELECT id, branch_id, status FROM customers WHERE id = :id', { id: body.customer_id });
       if (!c || c.branch_id !== loan.branch_id) throw ApiError.badRequest('Customer must be from the same branch');

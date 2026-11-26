@@ -111,6 +111,7 @@ export default function DashboardPage() {
   const ltvTone = ltv > 80 ? 'text-rose-600' : ltv > 70 ? 'text-amber-600' : 'text-emerald-700';
   const trend = data.trend.map((r) => ({ month: dayjs(`${r.m}-01`).format('MMM'), lent: n(r.lent), collected: n(r.collected), released: n(r.released) }));
   const on = (k) => settings?.[k] !== '0';   // System Control > Home page
+  const figures = can('dashboard_figures');   // Roles & Permissions > Dashboard figures: the two rows of tiles
   const actions = ACTIONS.filter((a) => on(a.set) && allowed(can, a.screen) && !(isAllBranches && ['loan_new', 'loan_old'].includes(a.screen)));
 
   const scroll = 'min-h-0 flex-1 overflow-y-auto overscroll-contain';
@@ -156,15 +157,15 @@ export default function DashboardPage() {
       </section>
 
       {/* four figures in one strip */}
-      <div className="grid shrink-0 overflow-hidden rounded-md border border-ink-200 bg-white sm:grid-cols-2 xl:grid-cols-4 dark:border-ink-800 dark:bg-ink-900">
+      {figures && <div className="grid shrink-0 overflow-hidden rounded-md border border-ink-200 bg-white sm:grid-cols-2 xl:grid-cols-4 dark:border-ink-800 dark:bg-ink-900">
         {on('HOME_TILE_LOANS') && <Kpi tone="bg-navy-900 dark:bg-white" to="/accounts/day-report" label="Loans today" value={data.today.loans.cnt} hint={`₹${amount(n(data.today.loans.principal) + n(t.TOPUP?.principal))} · ${grams(data.today.loans.net_wt)}`} />}
         {on('HOME_TILE_RELEASES') && <Kpi tone="bg-emerald-600" to="/accounts/day-report" label="Releases today" value={n(t.RELEASE?.cnt) + n(t.AUCTION?.cnt)} hint={`₹${amount(n(t.RELEASE?.principal) + n(t.AUCTION?.principal))}`} />}
         {on('HOME_TILE_INTEREST') && <Kpi tone="bg-amber-500" to="/accounts/day-report" label="Interest today" value={`₹${amount(interestToday)}`} hint="advance + release + part payment" />}
         {on('HOME_TILE_AUCTION') && <Kpi tone="bg-rose-600" to="/auction" label="Due for auction" value={n(status?.unsettled_12m)} hint={`over 12 months · ${n(data.overdue.cnt)} past due`} valueClass={n(status?.unsettled_12m) ? 'text-rose-600' : undefined} />}
-      </div>
+      </div>}
 
       {/* the whole loan book at a glance - each figure opens its screen */}
-      {on('HOME_STRIP_BOOK') && (
+      {figures && on('HOME_STRIP_BOOK') && (
         <div className="grid shrink-0 overflow-hidden rounded-md border border-ink-200 bg-white sm:grid-cols-2 xl:grid-cols-6 dark:border-ink-800 dark:bg-ink-900">
           <Kpi tone="bg-navy-900 dark:bg-white" to="/loans" label="Open loans" value={n(data.portfolio.open_loans)} hint={`${compact(data.portfolio.outstanding)} outstanding`} />
           <Kpi tone="bg-amber-500" to="/stock/current" label="Gold in custody" value={grams(goldWt || data.portfolio.net_wt)} hint={silverWt ? `Silver ${grams(silverWt)}` : 'net weight'} />

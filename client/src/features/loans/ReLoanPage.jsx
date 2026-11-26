@@ -10,7 +10,7 @@ import { usePrinter } from '@/features/print/usePrinter';
 import { api } from '@/lib/api';
 import { amount, date, money, n, round2, today, weight } from '@/lib/format';
 import { useInterestChoice, InterestChoice, oldInterest } from './InterestChoice';
-import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, ItemEntry, LtvBar, useLoan, useApproval, PayDrawer, LoanHead, Chip, loanCustomer, INTEREST_TYPES, fineRate, valueOf , SchemeCounting } from './desk';
+import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, ItemEntry, LtvBar, useLoan, useApproval, PayDrawer, LoanHead, Chip, loanCustomer, INTEREST_TYPES, fineRate, valueOf , SchemeCounting, yearlyRate, countingScheme } from './desk';
 
 const parseSlabs = (s) => (typeof s === 'string' ? JSON.parse(s) : s) || [];
 
@@ -38,11 +38,12 @@ export default function ReLoanPage() {
 
   useEffect(() => {
     if (!l) return;
-    setF((s) => ({ ...s, scheme_id: String(l.scheme_id), interest_rate: String(n(l.interest_rate)), interest_type: l.interest_type || 'COMPOUND', new_principal: String(n(l.current_principal)), discount: '' }));
+    setF((s) => ({ ...s, scheme_id: '', interest_rate: String(yearlyRate(l.interest_rate, l.rate_type)), interest_type: l.interest_type || 'COMPOUND', new_principal: String(n(l.current_principal)), discount: '' }));
     setExtra([]); setPhoto(l.item_photo); setPayOpen(false);
   }, [l?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const scheme = (lk?.schemes || []).find((s) => String(s.id) === String(f.scheme_id));
+  // scheme is optional: empty by default = the new loan keeps the old loan's scheme
+  const scheme = (lk?.schemes || []).find((s) => String(s.id) === String(f.scheme_id || l?.scheme_id));
   const metalRate = (code) => fineRate(lk?.rates.find((r) => r.metal_id === lk.metals.find((m) => m.code === code)?.id));
   const goldRate = metalRate('GOLD');
   const silverRate = metalRate('SILVER');
@@ -54,11 +55,11 @@ export default function ReLoanPage() {
   const oldTotal = c ? round2(c.principalOutstanding + icOld.interest) : 0;
   const valueToday = useMemo(() => round2((full?.items || []).reduce((s, i) => s + valueOf(n(i.net_wt) * n(i.purity) / 100, itemRate(i)), 0) + extra.reduce((s, i) => s + n(i.value), 0)), [full, extra, goldRate, silverRate]);
   const np = n(f.new_principal);
-  const monthly = scheme?.rate_type === 'MONTHLY' ? n(f.interest_rate) / 100 : n(f.interest_rate) / 1200;
+  const monthly = n(f.interest_rate) / 1200;   // rate box is % a year
   // advance interest on the new loan: Auto (scheme months) / Manual / None
   const advMonths = n(scheme?.advance_interest_months) || 1;
   const icAdv = useInterestChoice({ basis: 'ADVANCE', settings, allowNone: true, resetKey: l?.id,
-    monthly: Math.round(np * monthly), loanRate: round2(scheme?.rate_type === 'MONTHLY' ? n(f.interest_rate) : n(f.interest_rate) / 12), base: np,
+    monthly: Math.round(np * monthly), loanRate: round2(n(f.interest_rate) / 12), base: np,
     auto: Math.round(np * monthly * advMonths), autoLabel: `${advMonths} month${advMonths > 1 ? 's' : ''}`, defaultMonths: advMonths, defaultDays: 30,
     rateLabel: 'Advance rate (only for this advance)', rateSource: 'new loan Int. % above' });
   const adv = icAdv.interest;
@@ -77,7 +78,7 @@ export default function ReLoanPage() {
     setSaving(true);
     try {
       const r = await approval.run((ap) => api.post(`/loans/${l.id}/renew`, {
-        date: today(), new_principal: np, scheme_id: f.scheme_id, interest_rate: f.interest_rate, interest_type: f.interest_type, doc_charges: f.doc_charges, advance_interest: adv, ...oldInterest(icOld.payload),
+        date: today(), new_principal: np, scheme_id: f.scheme_id || null, interest_rate: f.interest_rate, rate_type: 'YEARLY', interest_type: f.interest_type, doc_charges: f.doc_charges, advance_interest: adv, ...oldInterest(icOld.payload),
         discount: f.discount, add_items: extra.map(({ key, metal, ...i }) => i), item_photo: photo, payments, rate_per_gram: goldRate, silver_rate: silverRate, rate_basis: 100, approval: ap,
       }));
       setPayOpen(false);
@@ -117,13 +118,14 @@ export default function ReLoanPage() {
           <Panel title="New loan" bodyClassName="flex flex-col gap-2">
             <div className="flex flex-1 flex-col gap-2">
               <Field label="New loan amount"><Input type="number" prefix={<IndianRupee className="size-4" />} className="!h-11 text-right text-xl font-bold" value={f.new_principal} onChange={(e) => set({ new_principal: e.target.value })} onFocus={(e) => e.target.select()} /></Field>
-              <Field label="Scheme"><Select prefix={<Layers className="size-3.5" />} value={f.scheme_id} onChange={(e) => { const s = lk.schemes.find((x) => String(x.id) === e.target.value); set({ scheme_id: e.target.value, interest_rate: parseSlabs(s?.slabs)[0]?.rate ?? f.interest_rate }); }} options={(lk?.schemes || []).map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Field>
+              <Field label="Scheme (optional)" hint={!f.scheme_id && l?.scheme_code ? `none chosen = same as old loan (${l.scheme_code})` : undefined}><Select prefix={<Layers className="size-3.5" />} value={f.scheme_id} placeholder="No scheme"
+                onChange={(e) => { const s = lk.schemes.find((x) => String(x.id) === e.target.value); const sr = s && parseSlabs(s.slabs)[0]?.rate; set({ scheme_id: e.target.value, interest_rate: s ? (sr == null ? f.interest_rate : String(yearlyRate(sr, s.rate_type))) : String(yearlyRate(l?.interest_rate, l?.rate_type)) }); }} options={(lk?.schemes || []).map((s) => ({ value: s.id, label: `${s.code} · ${s.name}` }))} /></Field>
               <div className="grid grid-cols-2 gap-2">
-                <Field label={`New loan Int. % ${scheme?.rate_type === 'MONTHLY' ? 'P.M.' : 'P.A.'}`} hint="the new loan's rate - every month"><Input type="number" prefix={<Percent className="size-3.5" />} value={f.interest_rate} onChange={(e) => set({ interest_rate: e.target.value })} /></Field>
+                <Field label="New loan Int. % P.A." hint={n(f.interest_rate) ? `= ${round2(n(f.interest_rate) / 12)}% a month` : "the new loan's rate a year"}><Input type="number" prefix={<Percent className="size-3.5" />} value={f.interest_rate} onChange={(e) => set({ interest_rate: e.target.value })} /></Field>
                 <Field label="Calculation"><Select prefix={<TrendingUp className="size-3.5" />} value={f.interest_type} onChange={(e) => set({ interest_type: e.target.value })} options={INTEREST_TYPES} /></Field>
                 <Field label="Doc charges"><Input type="number" prefix={<Receipt className="size-3.5" />} value={f.doc_charges} onChange={(e) => set({ doc_charges: e.target.value })} /></Field>
               </div>
-              <SchemeCounting scheme={scheme} settings={settings} />
+              <SchemeCounting scheme={countingScheme(scheme, f.interest_type)} settings={settings} />
               <InterestChoice ic={icAdv} title="Advance interest (F6)" disabled={!l} />
               <InterestChoice ic={icOld} title="Interest on old loan" approvalLimit={n(settings?.DISCOUNT_APPROVAL_LIMIT)} disabled={!l} />
               <LtvBar value={valueToday ? (np / valueToday) * 100 : 0} max={n(scheme?.ltv_percent || 75)} safe={settings?.LTV_SAFE_PERCENT} warn={settings?.LTV_WARN_PERCENT} suffix="(value today)" />

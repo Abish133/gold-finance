@@ -8,7 +8,7 @@ import { ApiError } from '#utils/ApiError.js';
 import { parseListQuery, paged } from '#utils/pagination.js';
 import { num } from '#utils/money.js';
 import { audit } from '#services/audit.service.js';
-import { calculateInterest } from '#services/interest.service.js';
+import { calculateInterest, parseSlabs } from '#services/interest.service.js';
 import { getSettings, getCurrentFy } from '#services/settings.service.js';
 import { peekNumber } from '#services/sequence.service.js';
 import * as svc from './loans.service.js';
@@ -122,13 +122,19 @@ router.post('/calculate', permitAny(['interest_calculator', 'loan_new', 'loan_re
   const b = req.body;
   const schemes = b.scheme_ids?.length
     ? await query('SELECT * FROM schemes WHERE id IN (:ids)', { ids: b.scheme_ids })
-    : b.scheme_id ? await query('SELECT * FROM schemes WHERE id = :id', { id: b.scheme_id }) : [];
+    : b.scheme_id ? await query('SELECT * FROM schemes WHERE id = :id', { id: b.scheme_id })
+      : b.default_scheme ? [await svc.defaultScheme({ queryOne })] : [];   // loan screens with no scheme chosen
   const settings = await getSettings(req.branchId || 0);
   const opts = svc.calcOptions(settings);
   const list = schemes.length ? schemes : [{ name: 'Custom', code: 'CUSTOM', rate_type: b.rate_type || 'YEARLY', calc_mode: b.calc_mode || 'DAYS', slabs: [{ upto_months: null, rate: num(b.rate) }], min_days: num(b.min_days) }];
   const out = list.map((scheme) => {
-    const loan = { loan_date: b.loan_date, principal: num(b.principal), interest_rate: num(b.rate), rate_type: scheme.rate_type, advance_interest: 0, interest_type: b.interest_type,
+    const loan = { loan_date: b.loan_date, principal: num(b.principal), interest_rate: num(b.rate), rate_type: ['YEARLY', 'MONTHLY'].includes(b.rate_type) ? b.rate_type : scheme.rate_type, advance_interest: 0, interest_type: b.interest_type,
       due_date: dayjs(b.loan_date).add(num(scheme.tenure_months, 12), 'month').format('YYYY-MM-DD') };
+    // a loan screen (one scheme + its typed rate): the typed rate is the first slab, later slabs in the same unit
+    if (!b.scheme_ids?.length && scheme.id && b.rate != null && b.rate !== '') {
+      const f = loan.rate_type === scheme.rate_type ? 1 : loan.rate_type === 'YEARLY' ? 12 : 1 / 12;
+      loan.slabs_snapshot = parseSlabs(scheme.slabs, b.rate).map((s, i) => ({ ...s, rate: i === 0 ? num(b.rate) : Math.round(s.rate * f * 100) / 100 }));
+    }
     return { scheme: { id: scheme.id, code: scheme.code, name: scheme.name }, ...calculateInterest({ loan, scheme, txns: [], asOf: b.as_of, options: opts }) };
   });
   res.json({ data: out });

@@ -79,7 +79,7 @@ const run = async () => {
       screens: ['dashboard', 'customers', 'loan_new', 'loan_list', 'loan_interest', 'loan_part_payment', 'loan_topup', 'loan_renewal', 'loan_release', 'loan_print', 'loan_sticker',
         'interest_calculator', 'cash_denomination', 'acc_cashbook', 'stock', 'reports_loan', 'reports_release', 'reports_collection'],
     },
-    Accountant: { all: 0, actions: 'all', screens: ['dashboard', 'acc_ledgers', 'acc_voucher', 'acc_cashbook', 'acc_ledger_report', 'acc_final', 'cash_denomination', 'day_close', 'bank_accounts', 'bank_pledge', 'salary', 'reports_summary', 'reports_collection'] },
+    Accountant: { all: 0, actions: 'all', screens: ['dashboard', 'dashboard_figures', 'acc_ledgers', 'acc_voucher', 'acc_cashbook', 'acc_ledger_report', 'acc_final', 'cash_denomination', 'day_close', 'bank_accounts', 'bank_pledge', 'salary', 'reports_summary', 'reports_collection'] },
     Viewer: { all: 0, actions: ['view'], screens: ['dashboard', 'customers', 'loan_list', 'interest_calculator', 'reports_loan', 'reports_release', 'reports_collection', 'reports_customer'] },
   };
   for (const [name, def] of Object.entries(roleDefs)) {

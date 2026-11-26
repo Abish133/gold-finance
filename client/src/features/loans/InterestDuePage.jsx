@@ -8,14 +8,14 @@ import { useFetch, useCompany, useSettings } from '@/hooks/useApi';
 import { exportCsv } from '@/lib/exporters';
 import { printTable } from '@/lib/printTable';
 import { amount, date, n, today } from '@/lib/format';
-import { ExitButton, Line, useKeys, useAutoMode, AutoManualSwitch } from './desk';
+import { ExitButton, Line, useKeys, useAutoMode, AutoManualSwitch, interestTypeShort } from './desk';
 import QuoteCalculator from './InterestCalculatorPage';
 import { PageActions } from '@/components/common/PageActions';
 
 const cols = [
   { key: 'bill_no', label: 'Loan', render: (r) => <b>{r.bill_no}</b> }, { key: 'loan_date', label: 'Pledged', type: 'date' }, { key: 'customer_name', label: 'Customer' },
   { key: 'loan_on', label: 'Metal' }, { key: 'principal', label: 'Loan Amt', type: 'money' }, { key: 'interest_rate', label: 'ROI %', type: 'number' },
-  { key: 'interest_type', label: 'Type', render: (r) => (r.interest_type === 'COMPOUND' ? 'Compound' : 'Flat'), print: (r) => (r.interest_type === 'COMPOUND' ? 'Compound' : 'Flat') }, { key: 'months', label: 'Months', type: 'number' },
+  { key: 'interest_type', label: 'Type', render: (r) => interestTypeShort(r.interest_type), print: (r) => interestTypeShort(r.interest_type) }, { key: 'months', label: 'Months', type: 'number' },
   { key: 'part_paid', label: 'Part Paid', render: (r) => (n(r.part_paid) ? amount(r.part_paid) : ''), print: (r) => (n(r.part_paid) ? r.part_paid : '') }, { key: 'interest_due', label: 'Interest Due', type: 'money' }, { key: 'total_due', label: 'Total Due', type: 'money' },
 ];
 
@@ -130,7 +130,7 @@ export default function InterestDuePage() {
                         <td className="px-2.5"><span className={clsx('rounded-sm px-1.5 text-[10px] font-bold', r.loan_on === 'SILVER' ? 'bg-slate-100 text-slate-700' : 'bg-amber-50 text-amber-800')}>{r.loan_on}</span></td>
                         <td className="num px-2.5 text-right">{amount(r.principal)}</td>
                         <td className="num px-2.5 text-right">{n(r.interest_rate)}</td>
-                        <td className="px-2.5 text-ink-500">{r.interest_type === 'COMPOUND' ? 'Compound' : 'Flat'}</td>
+                        <td className="px-2.5 text-ink-500">{interestTypeShort(r.interest_type)}</td>
                         <td className={clsx('num px-2.5 text-right', old && 'font-bold text-rose-600')}>{r.months}</td>
                         <td className="num px-2.5 text-right text-ink-500">{n(r.part_paid) ? amount(r.part_paid) : ''}</td>
                         <td className="num px-2.5 text-right font-semibold text-rose-600">{amount(r.interest_due)}</td>
@@ -166,7 +166,7 @@ export default function InterestDuePage() {
                   <div className="box rounded-md border border-ink-200 px-2.5 py-1 dark:border-ink-800">
                     <Line label="Pledged" value={date(sel.loan_date)} />
                     <Line label="Items" value={(sel.items_text || '').toUpperCase() || `${sel.total_items} · ${n(sel.net_wt).toFixed(3)} g`} />
-                    <Line label="ROI / type" value={`${n(sel.interest_rate).toFixed(2)} %${sel.rate_type === 'MONTHLY' ? '' : ' p.a.'} · ${sel.interest_type === 'COMPOUND' ? 'Compound' : 'Flat'}`} />
+                    <Line label="ROI / type" value={`${n(sel.interest_rate).toFixed(2)} %${sel.rate_type === 'MONTHLY' ? '' : ' p.a.'} · ${interestTypeShort(sel.interest_type)}`} />
                     <Line label="Months (T / P / D)" value={`${sel.months} / ${sel.months_paid} / ${Math.max(0, sel.months_due - sel.months_paid)}`} />
                   </div>
                   <p className="-mb-1 text-[10px] font-bold tracking-wider text-ink-500 uppercase">Loan amount</p>

@@ -14,6 +14,8 @@ import { PageActions } from '@/components/common/PageActions';
 
 const ACTIONS = ['view', 'add', 'edit', 'delete', 'print', 'export'];
 const allOn = () => Object.fromEntries(ACTIONS.map((a) => [a, true]));
+// permissions inside a screen, listed under that screen in the tree
+const SUB_SCREENS = { dashboard: ['dashboard_figures'] };
 
 /** Roles & Permissions (desktop): roles on the left, the menu tree with tick boxes on the right. */
 export default function RolesPage() {
@@ -58,7 +60,11 @@ export default function RolesPage() {
       for (const it of m.items) for (const x of it.items || [it]) {
         const keys = [].concat(x.screen || []);
         // an item that opens with more than one screen: each screen under its own name
-        for (const key of keys) if (key && label[key] && !used.has(key)) { used.add(key); items.push({ key, label: keys.length > 1 ? label[key] : x.label }); }
+        for (const key of keys) if (key && label[key] && !used.has(key)) {
+          used.add(key); items.push({ key, label: keys.length > 1 ? label[key] : x.label });
+          // permissions that are part of a screen (not a menu item of their own) sit right under it
+          for (const sub of SUB_SCREENS[key] || []) if (label[sub] && !used.has(sub)) { used.add(sub); items.push({ key: sub, label: label[sub] }); }
+        }
       }
       return { name: m.label, items };
     }).filter((g) => g.items.length);

@@ -107,6 +107,14 @@ const run = async () => {
   await conn.query("INSERT IGNORE INTO schema_migrations (version, description) VALUES (4, 'Branch licence no and contact numbers')");
   // a typed rate can be ₹ a month (thousands) - widen the column made for % a month
   await conn.query('ALTER TABLE loan_transactions MODIFY interest_rate_used DECIMAL(12,3) NULL');
+  // interest type: Flat (SIMPLE) · Compound · Simple interest by exact days on the balance (SIMPLE_DAYS)
+  await conn.query("ALTER TABLE loans MODIFY interest_type ENUM('SIMPLE','COMPOUND','SIMPLE_DAYS') NOT NULL DEFAULT 'SIMPLE'");
+  // dashboard figures became their own permission: once only, every role that sees the dashboard keeps seeing them
+  const [[v5]] = await conn.query('SELECT COUNT(*) c FROM schema_migrations WHERE version = 5');
+  if (!v5.c) {
+    await conn.query("INSERT IGNORE INTO role_permissions (role_id, screen_key, can_view) SELECT role_id, 'dashboard_figures', 1 FROM role_permissions WHERE screen_key = 'dashboard' AND can_view = 1");
+    await conn.query("INSERT IGNORE INTO schema_migrations (version, description) VALUES (5, 'Dashboard figures permission')");
+  }
   await conn.end();
   console.log(`✔ Database "${env.db.database}" is up to date`);
 };
