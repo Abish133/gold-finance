@@ -5,42 +5,59 @@ screens: interest_calculator, loan_old, loan_edit, loan_interest, loan_release
 ---
 # Interest Calculator
 
-**Loan → Interest Calculator** - interest due on every open loan up to any date (nothing is saved).
+**Loan → Interest Calculator** - interest due on every open loan up to any date. **Nothing is saved.**
 
-1. **Pledged from / to** - which loans (by pledge date). **Interest up to** - the date to work out interest (today, or a future date to tell the customer).
-2. Filters: Metal (All / Gold / Silver / Mix), Where (All / In hand / At bank), Older than (Any / 6 / 9 / 12 months), Search (F3).
+1. **Pledged from / to** - which loans (by pledge date). **Interest up to** - today, or a future date to tell the customer.
+2. Filters: Metal, Where (In hand / At bank), Older than (6 / 9 / 12 months), Search (F3).
 3. **Calculate (F5)**. Tiles: open loans, loan amount due, interest due, total due, average age.
-4. Click a loan - the right panel shows ROI, months, loan amount, part paid, total interest, advance, paid earlier, interest due, total due.
+4. Click a loan - ROI, months, loan amount, part paid, total interest, advance, paid earlier, interest due, total due.
 5. **Print Preview (F9)**, **PDF (Ctrl+P)**, **Excel (Ctrl+E)**.
 
-Example: ₹12,345 compound 1.5% pledged 05/01/2025, up to 05/11/2026 = 22 months → interest ₹4,407 − advance ₹185 = **₹4,222 due**.
-
-## Quote a customer - schemes and manual rate
+## Quote a customer
 **Quote a customer** tab: loan amount, loan date, *Calculate till*.
-- **Calculate schemes** - every scheme side by side (days, charged days, rate, interest, total).
-- **Manual quote** - any **Interest rate** in any unit (% / month, % / year, % / day, ₹ / day, ₹ / month). It shows the interest three ways: **By days** (days × a day), **By full months** and **By started months** (every started month, like the scheme). *Default rate* goes back to the default rate in System Control.
+- **Calculate schemes** - every scheme side by side (days, charged days, rate, interest, total). Tick schemes to compare only those (none ticked = all).
+- **Manual quote** - any rate in any unit; shows the interest **by days**, **by full months** and **by started months**.
 
 Example: ₹50,000 from 13/08/2026 to 13/11/2026 (92 days) at **₹20 / day** → by days **₹1,840**, by months 3 × ₹600 = **₹1,800**.
 
 # Old Loan Entry
 
-**Loan → Old Loan Entry** - enter loans that were given on paper before you started the software. They are **opening entries** - today's cash does not change.
+**Loan → Old Loan Entry** - loans given on paper before you started using the app. They are **opening entries** - today's cash does not change.
 
-1. Find the customer (or F1 new customer).
-2. **Bill book no** (required - the paper bill number) and **Pledge date (F4)** - the original date.
-3. Gold / silver rate of that day (or today's), items, loan amount, interest % p.m., type, advance interest (Yes if it was taken).
-4. **Save Old Loan (F2)**. The till-today panel shows months running and interest due.
-5. **Mark Old Loans (Ctrl+M)** - turn many normal loans into old-entry loans at once (used when you move from another software).
+## Every field explained
+| Field | What it is used for / what it changes | Example |
+|---|---|---|
+| **Bill book no (required)** | The paper bill number - search, printed on the bill | T1 |
+| **Pledge date (F4)** | The original loan date - interest runs from it; due date = pledge date + scheme tenure | 05/01/2025 |
+| **Gold / Silver rate (₹/g)** | Rate of that day (filled with today's) - values the items | 7,300 |
+| **Items** | Same as New Loan | Chain 10 g, 91.6% |
+| **Scheme (optional)** | Same as New Loan - empty = default scheme | No scheme |
+| **Loan amount** | The paper loan's amount | ₹12,345 |
+| **Loan Int. % P.A.** | The loan's rate a year (1.5% a month = 18) | 18 |
+| **Interest type** | Flat / Compound / Simple (by days) | Compound |
+| **Advance interest** | Was the first month taken at the time? | Auto 1 month = ₹185 |
+| **Till today** panel | Days running and interest due today - to check against the paper | 690 days, ₹4,222 |
 
-Example: Bill T1, 05/01/2025, Chain 10 g 91.6%, ₹12,345, 1.5% compound, advance Yes → interest/month ₹185, due 05/01/2026.
+**Save Old Loan (F2)**. With approval it waits for the manager (tag **NEW · OLD LOAN**). **Mark Old Loans (Ctrl+M)** turns many normal loans into old-entry loans at once (when moving from another software).
+
+Example: Bill T1, 05/01/2025, chain 10 g 91.6%, ₹12,345, 18% a year compound, advance yes → ₹185 a month, due 05/01/2026.
 
 # Edit Loan Record
 
-**Loan → Edit Loan Record** (Branch Manager) - correct a saved loan.
+**Loan → Edit Loan Record** - correct a saved, open loan.
 
 1. Type the loan no → load.
-2. Change items (Insert = add item row), customer (**F4** change customer), amount, rate, dates, photo.
+2. Change items (Insert = add a row), customer (**F4**), amount, rate, interest type, dates, bill book no, remarks, photo.
 3. The yellow box lists *what changed* compared with the saved loan.
 4. **Save (F2)**, or **Ctrl+Z** to undo your changes.
 
-Changing the amount or rate reposts the accounts of that loan. Every edit is kept in the **Audit Trail**.
+| Change | What it affects |
+|---|---|
+| **Loan amount / rate** | Interest from the loan date; the loan's accounts are posted again. **Not allowed after receipts are posted** (interest / part payment). The rate is in the loan's own unit - % a year for loans given now (18), % a month for older loans saved that way (1.5) |
+| **Loan date** | Interest start; not allowed after receipts are posted; the day must be open |
+| **Items / weights** | Value, eligible amount, stock weight, bill |
+| **Customer** | Owner of the loan (must be of the same branch) |
+| **Due date** | Overdue date, penal interest, auction lists |
+| **Interest type** | How the interest grows from now on (whole loan is recalculated) |
+
+With approval the change waits for the manager (tag **EDIT**) - the manager sees **now → after approval** for every changed field. Every edit is kept in the **Audit Trail**.

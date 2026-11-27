@@ -21,6 +21,14 @@ screens: *
 | SMS not going | SMS chapter → Queue & Log - read the status / error |
 | Wrong entry saved | Loan Details → History → cancel the last entry (manager), or Loan → Edit Loan Record |
 | Lost data / computer changed | Settings → Backup Database → Restore (owner) |
+| "Sent for manager approval - request #12" | Not saved yet. Wait for the manager, then **Approvals → Approved - to complete → Complete** |
+| My request is in *History* as **Rejected** | Read the manager's note, enter it again correctly |
+| "The last try to complete failed: …" on a request | Something changed meanwhile (loan released, payment lines do not add up …). The manager corrects it (*Open in screen*), then Complete again |
+| "This would make a different entry than request #…" | While correcting a request you changed its kind (e.g. added a part amount to an interest receipt). Reject it and ask the counter to enter it again |
+| Approvals button / 🛡 shows a number | Manager: entries waiting for you. Counter: entries approved and ready to **Complete** |
+| "You cannot approve your own request" | Another manager (or the owner) must approve it |
+| "The database needs an update - run npm run db:migrate" | The program was updated but the database was not - the person who installs the app runs the update once |
+| A blank screen after an update | Close the browser tab and open the app again; if it stays blank, the person who runs the app restarts it |
 
 ## Interest - how it is worked out
 - **Every started month is one month** (grace days 0). 7 days = 1 month, 1 month 1 day = 2 months. Minimum 1 month.
@@ -33,8 +41,20 @@ Example ₹12,345 at 1.5% p.m.: per month ₹185. 22 months flat = 22 × 185 −
 ## Item value
 Fine weight (net × purity ÷ 100, 3 decimals) × fine (100%) rate, rounded to the nearest ₹100.
 
-**New Loan has "Loan Int. % P.M." and another rate inside Advance interest - which one counts?**
-Both, for different things. *Loan Int. %* is the loan's rate for every month until release. The rate inside *Advance interest* is only for the advance taken today; it copies the loan rate until you type a different one. See *Interest - Auto or Manual*.
+**New Loan has "Loan Int. % P.A." and another rate inside Advance interest - which one counts?**
+Both, for different things. *Loan Int. % P.A.* is the loan's rate a year (18 = 1.5% a month), used every month until release. The rate inside *Advance interest* is only for the advance taken today; it copies the loan rate until you type a different one. See *Interest - Auto or Manual*.
+
+**Why does the box say 18 when we lend at 1.5%?**
+The loan's rate is typed **a year**: 1.5% a month × 12 = 18% a year. The line under the box shows *= 1.5% a month*, and the interest is the same.
+
+**Do I have to pick a scheme?**
+No. *No scheme* uses the shop's default scheme (GL000) - its LTV, due date and counting. Pick a scheme only when the customer agreed to a different product (e.g. 80% LTV at a higher rate). See *Masters → Loan Schemes*.
+
+**Flat, Compound or Simple - which one?**
+*Flat* / *Compound* - interest on the loan amount by the scheme's months; part payments do not lower it. *Simple (by days)* - interest on the balance by exact days; a part payment lowers it at once. Example ₹1,00,000 at 18%, ₹50,000 paid on day 30, closed day 45: Flat ₹3,000, Simple ₹1,849.
+
+**If I change a scheme, do old loans change?**
+Their rate, due date and eligible amount do not. How the interest is **counted** (MyBook / days / months, minimum and grace days, penal %) changes for every open loan on that scheme. See *What changes what*.
 
 **Is a loan's interest only by months, or also by days?**
 It depends on the scheme. *MyBook* schemes count every started month; *Exact days* schemes (e.g. GL001 / GL002) count the actual days; *Months (half / full)* count half months. The blue ⓘ line on New Loan / Re-loan tells you. Any single receipt can still be taken by days with Manual → Days.

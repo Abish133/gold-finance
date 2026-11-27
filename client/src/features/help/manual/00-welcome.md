@@ -24,7 +24,8 @@ After many wrong passwords (20 within 15 minutes) sign-in is blocked for 15 minu
 | Part | What it shows |
 |---|---|
 | **Menu bar** (top) | Loan · Records · Auction · Bank · Accounts · Reports · Masters · Settings · Help · Exit - the same order as MyBook. On the right it shows where you are, e.g. *Loans › Release* |
-| **Header** | Company name, A/c year and the selected branch's **licence number** (and its contact numbers on a wide screen) · **Billing date**, **Gold / g**, **Silver / g** (click a rate to update it) · **Search** · **Branch** · full screen, light / dark, 🔔 reminders · your name and role |
+| **Header** | Company name, A/c year and the selected branch's **licence number** (and its contact numbers on a wide screen) · **Billing date**, **Gold / g**, **Silver / g** (click a rate to update it) · **Search** · **Branch** · full screen, light / dark, 🛡 **approvals** (a number = waiting for you / ready to complete), 🔔 reminders · your name and role |
+| **Home page** | Greeting bar (billing date, rate entered, branch, **Approvals** button, cash in hand) · the figures (if your role has *Dashboard figures*) · Quick actions · Today · Reminders |
 | **Search box** (Ctrl+K) | Loan no, customer name, mobile, barcode - or a screen name like *release*. With nothing typed it shows your **recent screens** and **recently opened** loans / customers |
 | **Body** | The screen you opened. Its dark **title bar** holds the screen's buttons (e.g. **Save F2**) and **⌨ Keys** - all shortcuts of that screen |
 | **Counter screens** (New Loan, Release, Part Payment, Top-up, Re-loan, Edit Loan) | Three columns. When a column has more than fits on the screen it **scrolls on its own** (mouse wheel over it) - nothing is cut off. The **total and the Save button stay at the bottom** of the right column all the time; F2 / F10 save from anywhere. Wide tables (items) scroll sideways on small screens. |
@@ -91,11 +92,13 @@ Your **role** decides which menus you see. A cashier does not see accounts or se
 
 | Role | Usually does |
 |---|---|
-| Super Admin (owner) | Everything, all branches, settings, users, year end |
-| Branch Manager | Counter + approvals (discounts, interest below Auto) + day end + auction + masters of the branch |
-| Cashier | Loans, part payment, release, re-loan, top-up, stickers, cash count; interest Auto or Manual (asks the manager above the limit) |
-| Accountant | Vouchers, cash book, ledgers, final accounts, bank, salary |
+| Super Admin (owner) | Everything, all branches, settings, users, year end; never needs approval |
+| Branch Manager | Counter + **approves** other people's entries (Approvals) and discounts + day end + auction + masters of the branch |
+| Cashier | Loans, part payment, release, re-loan, top-up, stickers, cash count. Entries **wait for the manager** where the role *Needs approval*, then the cashier completes them |
+| Accountant | Vouchers, cash book, ledgers, final accounts, bank, salary; bank pledges and bank accounts wait for approval |
 | Viewer | Look up loans, customers and reports only |
+
+What each role may do - and which screens need approval - is set in **Settings → Users & Roles → Roles & Permissions**.
 
 ## 7. Where to start
 

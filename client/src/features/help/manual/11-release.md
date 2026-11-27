@@ -5,54 +5,50 @@ screens: loan_release
 ---
 # Release Loan (F2)
 
-**Loan → Release Loan** - the customer pays the loan amount and interest and takes the jewels back.
+**Loan → Release Loan** - the customer pays the loan amount and interest and takes the jewels back. The loan is closed.
 
 ## Step by step
-1. **Find loan** - type the loan no and press **Enter** (or scan the barcode on the sticker). **F3** = search by bill book no. A list appears if several loans match - click one.
-2. Check the screen:
-   - **Customer** (photo, other open loans) - press **F5** for the full customer ledger.
-   - **Items** with today's value, **Payments already received**.
-   - **Settlement as on** the billing date:
+1. **Find loan** - type the loan no and press **Enter** (or scan the sticker barcode). **F3** = search by bill book no.
+2. Check the customer (photo, other open loans - **F5** ledger), the items with today's value and the payments already received.
+3. Check the **Settlement** on the right and choose how to charge interest (usually **Auto**).
+4. **Release Loan (F2)** → **Receive Payment**: Cash / UPI / Card / Cheque → **Add (Enter)** until Balance is 0.
+5. **Released by (F6)**: *Customer (self)* or *Other person* (name, mobile, relation / ID).
+6. **Confirm Release (F2)**. The **Release Receipt** prints; the loan becomes **Released** and its items leave the stock.
+   - If your role needs approval: *Sent for manager approval - request #…*. **Do not give the jewels yet.** Complete it from **Approvals** after the manager approves - then take the money and hand over the jewels.
 
-| Line | Meaning |
-|---|---|
-| Loan amount | Original loan (with top-ups) |
-| Interest · N months | Every started month (compound or flat) |
-| Days interest · info | For information only (day-wise at the default rate) |
-| − Advance interest | Taken when the loan was given |
-| − Interest already paid | Interest receipts (Part Payment screen) |
-| − Part amount paid | Loan amount already paid back |
-| **Charge interest** | **Auto** (the system figure above) or Manual: **Months**, **Days** or **Amount** - see below |
-| **Penal (late) interest** | **Auto** (from the scheme's penal rate, after the due date), **Amount** (type it) or **None** |
-| Against ticket / Post / other charge | Type if you collect any |
-| Discount | Above ₹500 (System Control) needs a manager's password |
-| **Total to receive** | What the customer pays now |
+## Every field explained
+| Field | What it is | What it is used for / what it changes | Example |
+|---|---|---|---|
+| **Release date** | The date of the release (the billing date) | Interest is worked out up to this date; the receipt and day book use it. A closed day cannot be used | 17/11/2026 |
+| **Loan amount** | Loan with top-ups | What must be paid back | ₹50,000 |
+| **Interest · N months** | The system figure (Auto) | By the scheme's counting (every started month / exact days / half months) and the interest type | 4 months = ₹3,000 |
+| **Days interest · info** | For information | Interest by the actual days at the default rate (System Control → *Default interest rate*) - only to compare, never charged | 100 days at 1% a month = ₹1,667 |
+| **− Advance interest** | Taken at loan time | Taken off - it was paid early | ₹750 |
+| **− Interest already paid** | Interest receipts | Taken off | ₹0 |
+| **− Part amount paid** | Loan amount paid back earlier | Taken off the amount to pay | ₹0 |
+| **Charge interest** | **Auto** or **Months / Days / Amount** with a rate | How much interest is taken now. Less than Auto = a concession (see below) | Days 7 → ₹175 |
+| **Penal (late) interest** | Auto / Amount / None | Extra interest after the due date, from the scheme's *penal rate*. *Not past the due date* = ₹0 | ₹0 |
+| **Against ticket / Post / other charge** | Rupees | Added to the total; posted to *Other Charges* | Post ₹30 (notice sent) |
+| **Discount** | Rupees | Taken off the total; posted to *Discount*. With any interest reduction, above the limit (System Control → *Release: discount without admin*) it needs a manager | ₹100 |
+| **Customer unable to release** | Tick | The customer only signs; the amount is collected later | - |
+| **Total to receive** | (worked out) | Loan + interest + penal + charges − advance − paid − discount. Posted to cash / bank in the day book | ₹52,250 |
+| **Released by** | Self / other person | Printed on the receipt; kept for the record | Wife, Lakshmi, 98xxxxxx10 |
 
-   **Charge interest** - how much interest to take now:
-   - **Auto** (usual) - the system figure: every started month.
-   - **Months** - months from the loan date at the loan's rate or a typed rate %, less interest already paid.
-   - **Days** - type the days or press **7 / 15 / 30**, and the **rate %** (filled with the loan's rate; type e.g. 1.25 to charge a lower rate). Interest = interest per month at that rate ÷ 30 × days, less interest already paid (and advance). A typed rate is printed on the release receipt. Use it when the customer closes early - e.g. after 3 days, charge 7 or 15 days instead of a full month.
-   - **Amount** - type the interest to take now.
-   - The last line shows the amount taken (*Manual · 7 days ₹175*). If it is **less than Auto**, the line *Less than auto* shows the difference. That difference is counted like a **discount**: together with any discount, above the limit in System Control (e.g. ₹500) it needs a manager's password. It is saved in the audit trail.
-   - A *minimum days* set in System Control cannot be gone under.
-   **Penal (late) interest** - extra interest after the due date, when the scheme has a *penal rate* (Masters → Loan Schemes). *Auto* shows the figure and the days past due (*not past the due date* = ₹0). **Amount** - type what you take (it can also add a late charge when Auto is 0). **None** - take no penal. Taking less than Auto counts together with the interest reduction and the discount for the manager's approval, and is written in the Audit Trail.
-3. **Customer unable to release** - tick it if the customer only signs (amount collected later).
-4. **Release Loan (F2)** → **Receive Payment · Loan 6 / Book 103**: Cash / UPI / Card / Cheque - press **Add (Enter)** for each part until Balance is 0.
-5. **Released by (F6)**: *Customer (self)* or *Other person* - type the name, mobile and relation / ID of the person who takes the jewels.
-6. **Confirm Release (F2)**. The **Release Receipt** prints (No, Loan No · Bill Book, customer, items in capitals with weight, loan amount, interest - "(N months)" or "(N days)" -, less advance, total received in words, paid by). The loan becomes **Released** and its items leave the stock.
+**Charge interest - which mode?**
+- **Auto** (usual) - the system figure.
+- **Months** - months from the loan date at the loan's rate or a typed rate, less interest already paid.
+- **Days** - type the days or press **7 / 15 / 30**, with the rate (the loan's rate a day, or type yours). Use it when the customer closes early.
+- **Amount** - type the interest.
+- **Less than Auto** - the line *Less than auto* shows the difference. Together with any discount, above the limit it needs the manager's login (or the manager's approval when your role needs approval). It is written in the Audit Trail (*INTEREST_REDUCED*).
 
-*Running* shows months and days (e.g. 22 m 10 d); *Days interest* counts the actual days from the loan date.
-
-## Example
-Loan of ₹50,000 at 1.5% p.m. compound, advance ₹750, released after 3 months 10 days:
-- Interest · 4 months = 4 × 750 = ₹3,000
-- − Advance interest ₹750
-- **Total to receive ₹50,000 + 2,250 = ₹52,250**
-
-Same loan closed after **3 days**, charged **7 days** (no advance): ₹750 per month → 750 ÷ 30 × 7 = **₹175** instead of ₹750 - *Less than auto ₹575* (needs the manager's password when the limit is ₹500).
+## Real-life examples
+Loan ₹50,000 at 18% a year (1.5% a month, ₹750 a month), Flat, advance ₹750 taken.
+- **Released after 3 months 10 days** → Interest · 4 months ₹3,000 − advance ₹750 = ₹2,250 → **Total ₹52,250**.
+- **Released after 3 days**, shop charges 7 days: *Charge interest* → **Days** → **7** → 750 ÷ 30 × 7 = ₹175. *Less than auto ₹575* (needs the manager when the limit is ₹500).
+- **Simple (by days) loan**, ₹1,00,000 at 18%, ₹50,000 part-paid on day 30, released on day 45 → interest **₹1,849** (₹1,479 + ₹370) → total ₹50,000 + ₹1,849 = **₹51,849**.
 
 ## Good to know
-- Only look, no release? Load the loan, read the total, press **New / Clear (Ctrl+N)** - nothing is saved.
+- Only look, no release? Load the loan, read the total, **New / Clear (Ctrl+N)** - nothing is saved.
 - **Loan Details (F7)** shows the whole history of the loan.
-- A loan pledged with a bank cannot be released until it is released from the bank (Bank → Release from Bank).
-- Release by mistake? A manager can cancel the last entry from **Loan Details** the same day.
+- A loan **at the bank** cannot be released until it is released from the bank (Bank → Release from Bank).
+- Released by mistake? A manager can cancel the last entry from **Loan Details** the same day.

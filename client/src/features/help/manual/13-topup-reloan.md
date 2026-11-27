@@ -5,36 +5,61 @@ screens: loan_topup, loan_renewal
 ---
 # Top-up Loan
 
-**Loan → Top-up Loan** - give extra money on the same loan number and the same jewels.
+**Loan → Top-up Loan** - give extra money on the **same loan number and the same jewels**.
 
-Rules (like MyBook):
-- Allowed only **within 3 days** of the loan date (System Control → "Top-up allowed within days").
+Rules:
+- Allowed only **within the top-up days** after the loan date (System Control → *Top-up allowed within (days)*, e.g. 3; 0 = any time). Later → use **Re-loan**.
 - **Not** allowed on an Old Loan Entry - use Re-loan.
 
-Steps
-1. Type the loan no → Enter. The right side shows *Loan amount now*, *Items value today*.
-2. **Top-up amount** - e.g. ₹1,000 → *New loan total* ₹51,000, *Interest / month (new total)* ₹765, LTV bar.
-3. **Interest deducted now** - **None** by default (the full top-up is paid). Choose **Auto** to deduct the interest due, or **Months / Days / Amount** (with a rate %) to deduct what you agree; it is taken off the amount paid and printed on the receipt.
-4. **Give Top-up (F2)** → pay the customer (cash / UPI …). Interest from now is on the new total.
+## Step by step
+1. Type the loan no → Enter. The right side shows *Loan amount now*, *Top-up given before*, *Items value today*, *Eligible*.
+2. **Top-up amount** - the extra money.
+3. **Interest deducted now** - **None** (default), Auto, or Months / Days / Amount.
+4. **Give Top-up (F2)** → pay the customer. With approval: *Sent for manager approval* - pay only after you **Complete** it.
+
+## Every field explained
+| Field | What it is used for / what it changes | Example |
+|---|---|---|
+| **Top-up amount** | Added to the loan: *New loan total*. Interest from now is on the new total. Must stay within the eligible amount (unless a MyBook scheme / allowed in System Control) | ₹1,000 → total ₹51,000 |
+| **Interest deducted now** | Interest taken from the top-up money (counts as interest paid) | Days 10 = ₹250 |
+| **New loan total** | Loan after top-up | ₹51,000 |
+| **Interest / month (new total)** | What the loan costs a month from now | ₹765 |
+| **Loan to value** | New total ÷ value today | 70.4% |
+| **Pay to customer** | Top-up − interest deducted. Posted as cash / bank paid out | ₹1,000 |
+
+Example: loan ₹50,000 given yesterday at 18% a year, value ₹72,400. Customer needs ₹1,000 more → top-up ₹1,000, interest None → **pay ₹1,000**, loan ₹51,000, ₹765 a month.
 
 # Re-loan
 
-**Loan → Re-loan** - close the old loan and make a new loan with the same jewels in one step (also called renewal).
+**Loan → Re-loan** - close the old loan and make a **new loan** with the same jewels in one step (renewal). Use it when a top-up is too late, or to start a fresh year.
 
-Steps
+## Step by step
 1. Type the **old loan no** → Enter. Top: *Interest · N months*, *Paid before*, *Old loan total*.
-2. **New loan amount** - same amount by default; type more or less. Interest % and Flat / Compound come from the old loan (change if needed). **Advance interest (F6)** on the new loan: Auto / Months / Days / Amount / None. **Interest on old loan**: Auto (due + penal) or Manual - months / days from the loan date at a typed rate, or a typed amount. Taking less than Auto needs the manager's login above the discount limit (see *Interest - Auto or Manual*).
-3. Add / remove items if the customer takes back or adds a jewel. Gold items are valued at today's gold rate and **silver items at today's silver rate**; a silver loan stays a silver loan.
-   - The new loan gets the **next bill book no** when the old loan had one (example: old bill book 2 → new loan bill book 3).
-4. The box at the bottom says **Receive from customer** (green) or **Pay to customer**.
-5. **Save Re-loan (F2)** → take / give the money → the new loan bill prints. The old loan shows *Re-loaned*.
+2. **New loan amount** - same as the outstanding by default; type more or less.
+3. **Scheme (optional)** - empty = the new loan keeps the **old loan's scheme** (shown under the box).
+4. **New loan Int. % P.A.** - the new loan's rate a year (starts with the old loan's rate). **Calculation** - Flat / Compound / Simple (by days).
+5. **Doc charges**, **Advance interest (F6)** on the new loan, **Interest on old loan** (Auto, or Manual with a rate).
+6. Add items (F4) if the customer adds a jewel. Gold is valued at today's gold rate, silver at today's silver rate.
+7. The box at the bottom says **Receive from customer** (green) or **Pay to customer**.
+8. **Save Re-loan (F2)** → take / give the money → the new loan bill prints. The old loan shows *Re-loaned*. With approval: complete it from **Approvals** first.
 
-Example (flat 1.5% on ₹12,345, 22 months, advance ₹185):
-- Old loan total = 12,345 + (22 × 185) − 185 = **₹16,230**
-- New loan ₹12,345 with advance ₹185
-- **Receive from customer = 16,230 − 12,345 + 185 = ₹4,070**
+## Every field explained
+| Field | What it is used for / what it changes | Example |
+|---|---|---|
+| **Interest on old loan** | Interest to close the old loan (Auto = due + penal). Less than Auto is a concession (manager above the limit) | Auto 8 months ₹14,140 |
+| **Old loan total** | Outstanding + interest now | ₹1,16,140 |
+| **New loan amount** | The new loan's principal - interest from today is on it | ₹1,00,000 |
+| **Scheme (optional)** | Rules of the new loan; empty = same as the old loan | GL002 |
+| **New loan Int. % P.A.** | Saved on the new loan, used every month until its release | 18 |
+| **Calculation** | Interest type of the new loan | Flat |
+| **Doc charges** | Taken off what the customer gets | 0 |
+| **Advance interest** | Interest taken now for the new loan's first period | None |
+| **Discount** | Taken off what the customer pays | 0 |
+| **Receive from / Pay to customer** | New loan − old loan total − doc − advance + discount. Green = the customer pays | Receive ₹16,140 |
+| **Bill book no** | The new loan gets the next bill book no when the old one had one | 2 → 3 |
 
-Example (silver, flat 2%, same day): old loan ₹3,000 on a 50 g silver article (92% → 46 g × ₹100 = **₹4,600**), advance ₹60 already taken.
-- Old loan total = ₹3,000 (first month covered by the advance)
-- New loan ₹3,500, advance 2% = ₹70 → LTV 76.1%
-- **Pay to customer = 3,500 − 3,000 − 70 = ₹430**
+## Real-life example
+Beula's loan C7: ₹1,02,000 given 8 months ago, interest due ₹14,140 → old loan total ₹1,16,140. She wants to keep the jewels pledged but pay some money now.
+- New loan amount **₹1,00,000**, 18% a year, no advance.
+- **Receive from customer** = 1,16,140 − 1,00,000 = **₹16,140**.
+- The old loan C7 closes (*Re-loaned*); a new loan (e.g. C35) starts today with ₹1,00,000 at 18%.

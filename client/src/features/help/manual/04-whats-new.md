@@ -7,6 +7,23 @@ screens: *
 
 A short tour of the newer parts of the app. Each line says where to find it; the chapters after this one explain the details.
 
+## Latest: manager approval, simpler loan entry, prints
+| What | Where | What it does |
+|---|---|---|
+| **Manager approval** | Loan → Approvals, 🛡 in the header, **Approvals** button on the home page | Entries of roles that *Need approval* wait as a draft; the manager checks, corrects, approves or rejects; the counter completes it and the receipt prints - chapter *Manager approval* |
+| **Checked when sent** | Every screen that needs approval | A wrong entry (top-up too late, above eligible, day closed …) is refused at once with the reason - no request is made |
+| **Open in screen** | Approvals → open a request | The manager corrects the request in the same screen it was made on (all calculations), Save = approve with the changes |
+| **NEW / EDIT / DELETE / RELEASE / RECEIPT tags** | Approvals list | Shows at a glance what each request does; edits show *now → after approval* |
+| **Needs approval per screen** | Settings → Roles & Permissions | Amber *Needs approval* chip on each screen of a role (on by default; off for Branch Manager) |
+| **Dashboard figures permission** | Settings → Roles & Permissions → *Dashboard figures (top tiles)* | Show or hide the home page's two rows of totals for a role |
+| **Scheme is optional** | New Loan, Old Loan, Re-loan, Loan Counter renew | Starts empty: *No scheme* = the default scheme (GL000); Re-loan keeps the old loan's scheme |
+| **Loan rate a year** | New Loan / Old Loan *Loan Int. % P.A.*, Re-loan *New loan Int. % P.A.* | Type 18 for 1.5% a month; the line under it shows the month figure |
+| **Simple Interest (by days)** | Interest type on New Loan / Old Loan / Re-loan / Edit Loan, System Control default | Balance × rate × exact days ÷ 365; a part payment lowers the interest from that day |
+| **Add interest (₹)** | Loan → Part Payment | Rupees added on top of the months / days interest (e.g. ₹14,960 + 10 = ₹14,970) |
+| **Logo and address on every print** | Receipts, reports, estimate, notices, Form D, ID cards | The same letterhead as the loan bill |
+| **Loan bill on one page** | Loan bill (A4) | Page 1 always fits one sheet; rate table rows complete and in % a year; jewel shares in whole rupees |
+| **What changes what** | Help → User Manual → *What changes what* | Which setting / master changes which figures, and whether old loans change too |
+
 ## Branch switch
 | What | Where | What it does |
 |---|---|---|

@@ -47,6 +47,29 @@ The loan's rate is typed per month (or per year). **How the time is counted** co
 
 *Minimum days* and *grace days* of the scheme are shown on the same line. To charge one receipt differently, use **Manual → Days / Months** in the Interest box.
 
+## Interest types - Flat, Compound, Simple (by days)
+Chosen per loan on New Loan / Old Loan / Re-loan (*Interest type*), default in **System Control → Default interest type**.
+
+| Type | Interest is worked on | Time counted | A part payment … |
+|---|---|---|---|
+| **Flat** | the loan amount | the scheme's way (MyBook: every started month) | does not lower the interest |
+| **Compound** | the loan amount + each full year's unpaid interest | the scheme's way | does not lower the interest |
+| **Simple (by days)** | the **balance** (loan − part paid) | **exact days** ÷ 365, whatever the scheme says | lowers it **from the day it is paid** |
+
+**Worked example** - ₹1,00,000 at 18% a year, ₹50,000 paid back on day 30, released on day 45:
+
+| Type | Working | Interest |
+|---|---|---|
+| Flat | 2 started months × ₹1,500 | **₹3,000** |
+| Compound | under 12 months - same as Flat | **₹3,000** |
+| Simple (by days) | 1,00,000 × 18% × 30 ÷ 365 = 1,479 · 50,000 × 18% × 15 ÷ 365 = 370 | **₹1,849** |
+
+- Same day release on a Simple loan = 0 days = ₹0, unless the scheme has *minimum days* (e.g. 7).
+- Paying interest **by Months** on a Simple loan (Part Payment) takes months × one month's interest on today's balance; **Days** gives the exact figure. Release always settles the exact amount.
+
+## The loan's rate is % a year
+**Loan Int. % P.A.** (New Loan / Old Loan) and **New loan Int. % P.A.** (Re-loan) take the rate **a year** - 18 means 1.5% a month; the line under the box shows *= 1.5% a month*. A scheme set up in % a month fills the box × 12 (1.5 → 18). Everywhere the loan's interest is worked out it uses this rate; bills and the promissory note print it as % a year. Loans saved earlier in % a month keep working as they were.
+
 ## Is interest charged on the advance?
 No. **Advance interest is interest paid early.** On a ₹50,000 loan at 1.5% a month with 1 month advance, ₹750 is kept back and the customer gets ₹49,250. The ₹750 counts as **interest already paid** - it is taken off at Part Payment / Release (*− Advance interest*). The loan amount stays ₹50,000 and no interest is charged on the ₹750.
 
@@ -55,11 +78,11 @@ No - they do different jobs:
 
 | Box | What it is | Used for |
 |---|---|---|
-| **Loan Int. % P.M.** (top of the Loan panel) | The **loan's own rate**, saved on the loan and printed on the bill | Interest of the loan **every month till release** (Auto everywhere uses it) |
+| **Loan Int. % P.A.** (top of the Loan panel) | The **loan's own rate a year**, saved on the loan and printed on the bill | Interest of the loan **every month till release** (Auto everywhere uses it) |
 | **Advance rate (only for this advance)** - inside *Advance interest*, with Months / Days | The rate for the **advance taken today** only | The advance deducted now. Nothing else. |
 | **Rate for the old loan** - inside *Interest on old loan* (Re-loan) | The rate to settle the **old** loan | The old loan's interest only |
 
-- Until you type in the advance box it **is the loan rate** - it follows the top box live (1.5% a month shows as 0.05% a day) and says *same as Loan Int. % above (1.5% p.m.)*.
+- Until you type in the advance box it **is the loan rate** - it follows the top box live (18% a year = 1.5% a month shows as 0.05% a day) and says *same as Loan Int. % above*.
 - Type a different number there **only** when the advance should be at another rate (e.g. 15 days at 0.04% a day). The loan itself keeps the top rate.
 - **Use Loan Int. % above** makes it follow the top box again.
 - On Release, Part Payment, Top-up and the Loan Counter there is only the Interest box: the loan's rate is already fixed on the loan (shown at the top of the screen); the rate in the box is for that one entry.
@@ -100,7 +123,7 @@ No - they do different jobs:
 
 ## Taking less than Auto
 - **While the loan stays open** (Part Payment, Top-up, Counter interest): what is not taken now **stays due** - it shows next time and at release. No approval needed.
-- **When the loan closes** (Release, Re-loan, Counter release / renew): the difference is a concession. The line *Less than auto* shows it. Together with any discount, above the limit in **System Control → Release: discount without admin** (e.g. ₹500) a manager / admin must type their login (**Admin approval**). Every reduction is written in the **Audit Trail** (*INTEREST_REDUCED*: system figure, charged, days, rate).
+- **When the loan closes** (Release, Re-loan, Counter release / renew): the difference is a concession. The line *Less than auto* shows it. Together with any discount, above the limit in **System Control → Release: discount without admin** (e.g. ₹500) a manager / admin must type their login (**Admin approval**). When your role needs **manager approval** for that screen, no login is asked - the manager's approval of the request covers it. Every reduction is written in the **Audit Trail** (*INTEREST_REDUCED*: system figure, charged, days, rate).
 - **Minimum days** (System Control → *Interest by days: minimum days*): Days cannot go below it.
 
 ## By role

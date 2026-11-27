@@ -19,22 +19,41 @@ screens: s_users, s_system, s_print, s_company, s_audit, s_branches, s_roles
 - **Tick All**, **Clear All**, **Expand All**, **Copy from Role** (start from another role), **New Role (Ctrl+N)**, **Save (F2)**, **Delete Role**.
 - Default roles: Super Admin (always everything), Branch Manager, Cashier, Accountant, Viewer. Add your own (e.g. *Appraiser*).
 
+**Special permissions on this screen**
+| Permission / chip | Where | What it does |
+|---|---|---|
+| **Needs approval** (amber chip) / **No approval** | Next to New Loan, Old Loan Entry, Release, Interest Receipt, Part Payment, Top-up, Re-loan, Edit Loan Record, Pledge to Bank, Bank Accounts | **Needs approval** = this role's entries on that screen wait for a manager (chapter *Manager approval*). Click to switch. A newly ticked screen starts with *Needs approval* |
+| **Approve requests (manager approval)** | Loan menu | May open, change, approve and reject other people's requests (Branch Manager by default) |
+| **Dashboard figures (top tiles)** | Under *Dashboard* | Shows the two rows of figures on the home page (loans / releases / interest today, open loans, gold in custody, LTV …). Off = the role sees the home page without them |
+| **Admin Approval (discount above limit)** | Loan menu | May approve a discount / interest reduction above the limit by typing their login |
+
+Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, Dashboard figures off. Priya (cashier) takes interest straight away, her new loans wait for the manager, and her home page shows no shop totals.
+
+> A role change reaches users within a minute (or at their next sign-in).
+
 # System Control
 **Settings → System Control** - how the app behaves (same codes as MyBook):
 
-| Setting | Example |
-|---|---|
-| Advance interest (AI) | Yes - first month taken at loan time |
-| Default interest rate (GROI) | 1 - used for the day-wise info line |
-| Allow back-date billing | Yes / No |
-| Release: discount without admin (RDAL) | ₹500 - also covers interest taken below the system figure at release |
-| LTV safe / warning % | 75 / 85 |
-| Old loan warning (months) | 12 |
-| Auction overdue after (months) | 12 |
-| Release grace days | 0 |
-| Interest by days: minimum days (IMND) | 7 - Part Payment / Release cannot charge fewer days (0 = no minimum) |
-| Lock closed days | Yes |
-| Top-up allowed within days | 3 |
+**Settings that change money and where they act**
+| Setting (code) | What it changes | Where you see it | Example |
+|---|---|---|---|
+| Advance interest (AI) | Advance interest starts on **Auto** (on) or **None** (off) | New Loan, Old Loan | On → ₹750 taken from a ₹50,000 loan at 18% |
+| Default interest type (ITYP) | Interest type a new loan starts with: Compound / Flat / Simple (by days) | New Loan, Old Loan | Flat |
+| Default interest rate (GROI) | Rate for the *Days interest · info* line and the Calculator's default | Release (info only), Interest Calculator | 1 (% a month) |
+| Release: discount without admin (RDAL) | Discount + interest reduction allowed without a manager | Release, Re-loan, Loan Counter | ₹500 - ₹600 off asks for the manager |
+| New loan: LTV safe / warning % (LTVS / LTVW) | Colour of the LTV bar; above *warning* the loan asks *Continue?* | New Loan, Re-loan, Top-up | 75 / 85 |
+| Allow loan above eligible amount (ALAE) | Lets a loan go above value × scheme LTV | New Loan, Re-loan, Top-up | Off - stopped above eligible |
+| Round eligible amount down to (RNDL) | Eligible amount is rounded down to this | New Loan *Eligible*, *Max* | 100 → ₹54,350 becomes ₹54,300 |
+| Round interest to (RNDI) | Interest is rounded to this | All interest | 1 |
+| Block new loan without today's rate (RATE) | No new loan until today's rate is saved | New Loan | On |
+| New loan: old loan warning (months) (NLOM) | Yellow warning when the customer has an older open loan | New Loan | 12 |
+| Release: grace days (RGDY) | Days after full months not charged (every scheme; a scheme's own grace days add to it for Exact days / Months schemes) | Release, Part Payment due, Interest Calculator | 3 → 2 months 2 days = 2 months |
+| Interest by days: minimum days (IMND) | Fewest days that can be charged by Days | Part Payment, Release, Interest boxes | 7 |
+| Months mode: half month up to (days) (RDAY) | Up to this many extra days = ½ month (Months schemes) | Auto interest | 15 |
+| Top-up allowed within (days) (TUPD) | Top-up only this many days after the loan date (0 = any time) | Top-up | 3 |
+| Allow back-date billing (OEBCBD) | Whether the billing date can be set before today | Every entry screen | No |
+| Stop loans for blocked customers (BLKC) | A blocked customer cannot get a new loan | New Loan | On |
+| Auction: overdue after (months) (AUOM) | When a loan counts as due for auction | Auction, Interest Calculator, home page tile | 12 |
 
 Groups (same as MyBook): **Loan**, **Bill book**, **Print**, **Payment**, **Messages**, **Home page**, **Employee**, **Other**. Some useful ones:
 
