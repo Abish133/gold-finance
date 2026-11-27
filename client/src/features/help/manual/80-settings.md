@@ -17,7 +17,7 @@ screens: s_users, s_system, s_print, s_company, s_audit, s_branches, s_roles
 - Left: the roles with users, menus and status. Under it: users in the role, role name, Active / Inactive, *Can view all branches*.
 - Right: the **menu tree** - every menu (Loan, Records, Auction, Bank, Accounts, Reports, Masters, Settings) with a tick for each screen. Tick a menu = all its screens; open the arrow of a screen for *view / add / edit / delete / print / export*.
 - **Tick All**, **Clear All**, **Expand All**, **Copy from Role** (start from another role), **New Role (Ctrl+N)**, **Save (F2)**, **Delete Role**.
-- Default roles: Super Admin (always everything), Branch Manager, Cashier, Accountant, Viewer. Add your own (e.g. *Appraiser*).
+- Default roles: Super Admin (always everything), Branch Manager (approves), User (counter - every loan and bank entry needs approval), Cashier, Accountant (accounts + counter, entries need approval), Viewer. Add your own (e.g. *Appraiser*).
 
 **Special permissions on this screen**
 | Permission / chip | Where | What it does |

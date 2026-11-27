@@ -94,8 +94,9 @@ Your **role** decides which menus you see. A cashier does not see accounts or se
 |---|---|
 | Super Admin (owner) | Everything, all branches, settings, users, year end; never needs approval |
 | Branch Manager | Counter + **approves** other people's entries (Approvals) and discounts + day end + auction + masters of the branch |
+| User | The whole counter: new loan, old loan entry, interest, part payment, top-up, re-loan, release, edit loan record, bank accounts, pledge to bank, customers, stock, reports. **Every entry waits for the manager**, then the user completes it. Cannot delete or approve |
 | Cashier | Loans, part payment, release, re-loan, top-up, stickers, cash count. Entries **wait for the manager** where the role *Needs approval*, then the cashier completes them |
-| Accountant | Vouchers, cash book, ledgers, final accounts, bank, salary; bank pledges and bank accounts wait for approval |
+| Accountant | Vouchers, cash book, ledgers, final accounts, salary, day close **plus the same counter screens as the User** - loan and bank entries wait for the manager, then the accountant completes them |
 | Viewer | Look up loans, customers and reports only |
 
 What each role may do - and which screens need approval - is set in **Settings → Users & Roles → Roles & Permissions**.

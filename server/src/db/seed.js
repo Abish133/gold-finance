@@ -14,7 +14,7 @@ import bcrypt from 'bcryptjs';
 import dayjs from 'dayjs';
 import { env } from '#config/env.js';
 import { pool, query, queryOne } from '#config/db.js';
-import { SCREENS } from '#config/screens.js';
+import { seedRoles } from './roles.js';
 import { ensureTemplates } from '#services/message.service.js';
 
 const upsertOne = async (sqlFind, params, sqlInsert) => {
@@ -72,27 +72,8 @@ const run = async () => {
   /* roles */
   const superRole = await upsertOne('SELECT id FROM roles WHERE name = :n', { n: 'Super Admin' },
     "INSERT INTO roles (name, description, all_branches, is_system) VALUES (:n, 'Full access to everything', 1, 1)");
-  const roleDefs = {
-    'Branch Manager': { all: 0, screens: SCREENS.filter((s) => !['s_roles', 's_backup', 's_year_end', 's_branches'].includes(s.key)).map((s) => s.key), actions: 'all' },
-    Cashier: {
-      all: 0, actions: ['view', 'add', 'print'],
-      screens: ['dashboard', 'customers', 'loan_new', 'loan_list', 'loan_interest', 'loan_part_payment', 'loan_topup', 'loan_renewal', 'loan_release', 'loan_print', 'loan_sticker',
-        'interest_calculator', 'cash_denomination', 'acc_cashbook', 'stock', 'reports_loan', 'reports_release', 'reports_collection'],
-    },
-    Accountant: { all: 0, actions: 'all', screens: ['dashboard', 'dashboard_figures', 'acc_ledgers', 'acc_voucher', 'acc_cashbook', 'acc_ledger_report', 'acc_final', 'cash_denomination', 'day_close', 'bank_accounts', 'bank_pledge', 'salary', 'reports_summary', 'reports_collection'] },
-    Viewer: { all: 0, actions: ['view'], screens: ['dashboard', 'customers', 'loan_list', 'interest_calculator', 'reports_loan', 'reports_release', 'reports_collection', 'reports_customer'] },
-  };
-  for (const [name, def] of Object.entries(roleDefs)) {
-    const existing = await queryOne('SELECT id FROM roles WHERE name = :n', { n: name });
-    if (existing) continue;
-    const id = (await query('INSERT INTO roles (name, description, all_branches, is_system) VALUES (:n, :d, :a, 0)', { n: name, d: `${name} (default)`, a: def.all })).insertId;
-    const all = def.actions === 'all';
-    const has = (a) => all || def.actions.includes(a);
-    // manager approval: Branch Manager approves (has the "approvals" screen) and needs none; every other role needs it
-    const approval = name === 'Branch Manager' ? 0 : 1;
-    const vals = def.screens.map((k) => [id, k, 1, +has('add'), +has('edit'), +has('delete'), +has('print'), +(all || has('export')), approval]);
-    await pool.query('INSERT INTO role_permissions (role_id, screen_key, can_view, can_add, can_edit, can_delete, can_print, can_export, needs_approval) VALUES ?', [vals]);
-  }
+  // Branch Manager, User, Cashier, Accountant, Viewer - manager approval set per role (db/roles.js)
+  await seedRoles();
 
   /* super admin */
   const username = process.env.ADMIN_USERNAME || 'admin';

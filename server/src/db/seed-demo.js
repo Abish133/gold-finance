@@ -3,7 +3,7 @@
  *
  *   Company       name, licence, address, logo (from the base seed)
  *   Branches      HO Head Office, KTR Kottar, MTM Marthandam, CLC Colachel - each with its licence no and 1-3 contact numbers
- *   Users         owner (Super Admin), area manager (2 branches), and for every branch: manager, cashier, accountant, viewer
+ *   Users         owner (Super Admin), area manager (2 branches), and for every branch: manager, user, cashier, accountant, viewer
  *                 password for all demo users: Demo@123   (admin keeps ADMIN_PASSWORD from server/.env)
  *   Rates         gold and silver every day from the start of the accounting year to today
  *   Schemes       penal interest switched on for GL001 and SL001 (late loans show penal)
@@ -170,6 +170,7 @@ const main = async () => {
   for (const b of BRANCHES) {
     const c = b.code.toLowerCase();
     await addUser(`${c}.manager`, `${b.manager_name} (${b.code} Manager)`, 'Branch Manager', [b.code], String(ph += 1));
+    await addUser(`${c}.user`, `${b.code} User`, 'User', [b.code], String(ph += 1));
     await addUser(`${c}.cashier`, `${b.code} Cashier`, 'Cashier', [b.code], String(ph += 1));
     await addUser(`${c}.accountant`, `${b.code} Accountant`, 'Accountant', [b.code], String(ph += 1));
     await addUser(`${c}.viewer`, `${b.code} Viewer`, 'Viewer', [b.code], String(ph += 1));
@@ -206,7 +207,7 @@ const main = async () => {
 
   console.log(`\n✔ ${ok.length} demo entries`);
   if (failed.length) { console.log(`✖ ${failed.length} not added:`); failed.slice(0, 60).forEach((f) => console.log(`  - ${f}`)); }
-  console.log(`\nLogins (password ${DEMO_PASSWORD}): owner, area.manager, and for each branch ho/ktr/mtm/clc + .manager / .cashier / .accountant / .viewer`);
+  console.log(`\nLogins (password ${DEMO_PASSWORD}): owner, area.manager, and for each branch ho/ktr/mtm/clc + .manager / .user / .cashier / .accountant / .viewer`);
 };
 
 /* ======================================================================== one branch */

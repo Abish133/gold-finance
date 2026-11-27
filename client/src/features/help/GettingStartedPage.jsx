@@ -31,7 +31,7 @@ export const SETUP = [
     what: ['Masters → Items', 'Check the list; Add Item for missing names (e.g. "Kasu Malai")'], sample: 'Chain, Ring, Bangle, Kamal, Jimikhi …' },
   { key: 'users', title: 'Staff logins', path: '/settings/users', time: '3 min',
     why: 'Each person signs in with their own name so every entry shows who did it. The role decides which screens they see.',
-    what: ['Settings → Users & Roles → Users → Add User', 'Full name, username, password, role (Cashier / Branch Manager / Accountant / Viewer)', 'Tick the branches they work in and Save', 'Change what a role can do in Users & Roles → Roles & Permissions'],
+    what: ['Settings → Users & Roles → Users → Add User', 'Full name, username, password, role (Branch Manager / User / Cashier / Accountant / Viewer)', 'Tick the branches they work in and Save', 'Change what a role can do in Users & Roles → Roles & Permissions'],
     sample: 'Priya · priya · Cashier · Head Office' },
   { key: 'print', title: 'Printer and loan bill', path: '/settings/print', time: '3 min', manual: true,
     why: 'Choose the bill layout, language, copies and the receipt notes printed under every bill.',
@@ -58,6 +58,10 @@ export const SETUP = [
 
 /* What a person in each role does on day one. */
 const ROLE_START = {
+  User: [['Sign in and check the top bar', 'Billing date, gold rate and your branch are shown at the top. If the rate is red, ask your manager to enter today\'s rate.', '/'],
+    ['Give a loan', 'Loan → New Loan (F1) → Save: it is sent for manager approval. Do not pay yet.', '/loans/new'],
+    ['Complete approved entries', 'Approvals (🛡 at the top) → Approved - to complete → Complete. Now pay or take the money.', '/approvals'],
+    ['Take interest or part amount', 'Loan → Part Payment (F5) - also waits for approval.', '/loans/part-payment'], ['Release a loan', 'Loan → Release Loan (F2) - hand over the jewels only after Complete.', '/loans/release']],
   Cashier: [['Sign in and check the top bar', 'Billing date, gold rate and your branch are shown at the top. If the rate is red, ask your manager to enter today\'s rate.', '/'],
     ['Give a loan', 'Loan → New Loan (F1).', '/loans/new'], ['Take interest or part amount', 'Loan → Part Payment (F5).', '/loans/part-payment'],
     ['Release a loan', 'Loan → Release Loan (F2).', '/loans/release'], ['Count cash in the evening', 'Accounts → Cash Denomination (F6 on Day End).', '/accounts/denomination']],

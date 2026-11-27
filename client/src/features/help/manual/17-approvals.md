@@ -26,11 +26,15 @@ Whether a role needs approval is set per screen in **Settings → Users & Roles 
 
 | Role | Default |
 |---|---|
-| Cashier, Accountant, Viewer and every new role | **Needs approval** |
+| User, Cashier, Accountant, Viewer and every new role | **Needs approval** |
 | Branch Manager | No approval - and can **approve** others (permission *Approve requests (manager approval)*) |
 | Super Admin (owner) | Never needs approval; can approve anyone |
 
 > Nobody can approve their **own** request (except the Super Admin) - another manager must do it.
+
+**Who does what - in one line:** the **User / Cashier / Accountant sends** → the **Branch Manager or Super Admin approves** (or corrects, or rejects) → the **same User / Cashier / Accountant completes** it and takes or gives the money. A manager may press Complete too, but normally the person at the counter does.
+
+*Example (Kottar):* **ktr.user** saves a New Loan of ₹20,000 for Ravi → "Sent for manager approval - request #1". **ktr.manager** sees 🛡 1, opens it, checks the jewels and approves. **ktr.user** opens Approvals → *Approved - to complete* → **Complete** → loan K34 saved, bill prints → pays Ravi. ktr.user cannot approve it, and cannot complete it before the manager approves.
 
 ## For the counter (staff)
 

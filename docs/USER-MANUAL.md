@@ -154,8 +154,9 @@ Your **role** decides which menus you see. A cashier does not see accounts or se
 |---|---|
 | Super Admin (owner) | Everything, all branches, settings, users, year end; never needs approval |
 | Branch Manager | Counter + **approves** other people's entries (Approvals) and discounts + day end + auction + masters of the branch |
+| User | The whole counter: new loan, old loan entry, interest, part payment, top-up, re-loan, release, edit loan record, bank accounts, pledge to bank, customers, stock, reports. **Every entry waits for the manager**, then the user completes it. Cannot delete or approve |
 | Cashier | Loans, part payment, release, re-loan, top-up, stickers, cash count. Entries **wait for the manager** where the role *Needs approval*, then the cashier completes them |
-| Accountant | Vouchers, cash book, ledgers, final accounts, bank, salary; bank pledges and bank accounts wait for approval |
+| Accountant | Vouchers, cash book, ledgers, final accounts, salary, day close **plus the same counter screens as the User** - loan and bank entries wait for the manager, then the accountant completes them |
 | Viewer | Look up loans, customers and reports only |
 
 What each role may do - and which screens need approval - is set in **Settings → Users & Roles → Roles & Permissions**.
@@ -211,7 +212,7 @@ The other schemes (GL001, GL002 …) are slab schemes for the printed slab table
 ## Step 6 - Staff logins
 **Settings → Users & Roles → Users → Add User**
 1. Full name, username, password (the eye shows it), mobile.
-2. Role - Cashier / Branch Manager / Accountant / Viewer.
+2. Role - Branch Manager / User / Cashier / Accountant / Viewer (User = counter staff whose entries wait for manager approval).
 3. Tick the branches the person works in. Active on. **Save**.
 
 ## Step 7 - Printer and bill
@@ -998,11 +999,15 @@ Whether a role needs approval is set per screen in **Settings → Users & Roles 
 
 | Role | Default |
 |---|---|
-| Cashier, Accountant, Viewer and every new role | **Needs approval** |
+| User, Cashier, Accountant, Viewer and every new role | **Needs approval** |
 | Branch Manager | No approval - and can **approve** others (permission *Approve requests (manager approval)*) |
 | Super Admin (owner) | Never needs approval; can approve anyone |
 
 > Nobody can approve their **own** request (except the Super Admin) - another manager must do it.
+
+**Who does what - in one line:** the **User / Cashier / Accountant sends** → the **Branch Manager or Super Admin approves** (or corrects, or rejects) → the **same User / Cashier / Accountant completes** it and takes or gives the money. A manager may press Complete too, but normally the person at the counter does.
+
+*Example (Kottar):* **ktr.user** saves a New Loan of ₹20,000 for Ravi → "Sent for manager approval - request #1". **ktr.manager** sees 🛡 1, opens it, checks the jewels and approves. **ktr.user** opens Approvals → *Approved - to complete* → **Complete** → loan K34 saved, bill prints → pays Ravi. ktr.user cannot approve it, and cannot complete it before the manager approves.
 
 ## For the counter (staff)
 
@@ -1543,7 +1548,7 @@ Example: change the logo once here → the next loan bill, receipt and Day Repor
 - Left: the roles with users, menus and status. Under it: users in the role, role name, Active / Inactive, *Can view all branches*.
 - Right: the **menu tree** - every menu (Loan, Records, Auction, Bank, Accounts, Reports, Masters, Settings) with a tick for each screen. Tick a menu = all its screens; open the arrow of a screen for *view / add / edit / delete / print / export*.
 - **Tick All**, **Clear All**, **Expand All**, **Copy from Role** (start from another role), **New Role (Ctrl+N)**, **Save (F2)**, **Delete Role**.
-- Default roles: Super Admin (always everything), Branch Manager, Cashier, Accountant, Viewer. Add your own (e.g. *Appraiser*).
+- Default roles: Super Admin (always everything), Branch Manager (approves), User (counter - every loan and bank entry needs approval), Cashier, Accountant (accounts + counter, entries need approval), Viewer. Add your own (e.g. *Appraiser*).
 
 **Special permissions on this screen**
 | Permission / chip | Where | What it does |

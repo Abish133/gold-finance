@@ -47,7 +47,7 @@ The other schemes (GL001, GL002 …) are slab schemes for the printed slab table
 ## Step 6 - Staff logins
 **Settings → Users & Roles → Users → Add User**
 1. Full name, username, password (the eye shows it), mobile.
-2. Role - Cashier / Branch Manager / Accountant / Viewer.
+2. Role - Branch Manager / User / Cashier / Accountant / Viewer (User = counter staff whose entries wait for manager approval).
 3. Tick the branches the person works in. Active on. **Save**.
 
 ## Step 7 - Printer and bill
