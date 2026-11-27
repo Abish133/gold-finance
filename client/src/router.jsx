@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { Spinner, Empty } from '@/components/ui';
 import { ShieldOff } from 'lucide-react';
 import LoginPage from '@/features/auth/LoginPage';
-import { MENUS, allowed } from '@/config/navigation';
+import { MENUS, allowed, APPROVAL_MENU_SCREENS } from '@/config/navigation';
 
 // every screen is code-split -> tiny initial bundle, instant first paint
 const P = {
@@ -29,6 +29,7 @@ const P = {
   BankRelease: lazy(() => import('@/features/bank/BankReleasePage')),
   BankBooks: lazy(() => import('@/features/bank/BankBooksPage')),
   BankAccounts: lazy(() => import('@/features/bank/BankAccountsPage')),
+  Approvals: lazy(() => import('@/features/approvals/ApprovalsPage')),
   Auction: lazy(() => import('@/features/auction/AuctionPage')),
   CashBook: lazy(() => import('@/features/accounts/CashBookPage')),
   Vouchers: lazy(() => import('@/features/accounts/VoucherEntryPage')),
@@ -150,6 +151,7 @@ export const router = createBrowserRouter([
       r('bank/book', P.BankBooks, 'bank_pledge', { mode: 'book' }),
       r('bank/reports', P.BankBooks, 'bank_pledge', { mode: 'reports' }),
       r('bank/accounts', P.BankAccounts, 'bank_accounts'),
+      r('approvals', P.Approvals, APPROVAL_MENU_SCREENS),
       r('auction', P.Auction, ['auction', 'auction_sale']),
       r('accounts/cash-book', P.CashBook, 'acc_cashbook'),
       r('accounts/vouchers', P.Vouchers, 'acc_voucher'),

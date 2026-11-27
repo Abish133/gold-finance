@@ -1,8 +1,9 @@
 import QRCode from 'qrcode';
-import { branchPhones, phonesText, letterhead, loanBranch } from '@/lib/branchInfo';
+import { branchPhones, letterhead, loanBranch } from '@/lib/branchInfo';
 import JsBarcode from 'jsbarcode';
 import dayjs from 'dayjs';
 import { PawnTicket } from './PawnTicket';
+import { PrintHeader } from './PrintHeader';
 import { LABELS } from './labels';
 import { money, date, weight, n } from '@/lib/format';
 
@@ -15,33 +16,22 @@ import { money, date, weight, n } from '@/lib/format';
  */
 
 const B = 'border border-black';
-const td = `${B} px-2 py-1 align-middle`;
+// compact rows: page 1 (bill + promissory note + receipt) must fit one A4 sheet, like the printed bill
+const td = `${B} px-2 py-[3px] align-middle`;
 
-function Header({ company, qr }) {
-  return (
-    <div className={`${B} flex items-center gap-3 px-3 py-2`}>
-      <div className="w-24 shrink-0">{company.logo_path && <img src={company.logo_path} alt="" className="max-h-20 w-full object-contain" />}</div>
-      <div className="flex-1 text-center">
-        <p className="text-[22px] leading-tight font-extrabold tracking-wide text-[#c0392b]">{company.name}</p>
-        {company.licence_no && <p className="text-[11px] font-bold">Licence No.: {company.licence_no}</p>}
-        <p className="mt-2 text-[10px] leading-snug">{[company.address1, company.address2].filter(Boolean).join(', ')}</p>
-        {company.address3 && <p className="text-[10px] leading-snug">{company.address3}</p>}
-        {(company.mobile || company.phone) && <p className="text-[10px]">Mobile Number: {[company.mobile, company.phone].filter(Boolean).join(', ')}</p>}
-      </div>
-      <div className="w-24 shrink-0 text-right">{qr && <img src={qr} alt="" className="ml-auto size-20" />}</div>
-    </div>
-  );
-}
+const Header = ({ company, qr }) => <PrintHeader company={company} right={qr && <img src={qr} alt="" className="ml-auto size-[72px]" />} />;
 
 function InfoGrid({ L, d }) {
   const { loan } = d;
   const addr = [loan.door_no, loan.street, loan.area, loan.city, loan.pincode].filter(Boolean).join(', ');
-  const k = `${td} font-bold text-[13px] w-[22%]`;
-  const v = `${td} text-[13px]`;
+  const k = `${td} font-bold text-[12.5px] w-[22%]`;
+  const v = `${td} text-[12.5px]`;
+  // the branch's main number here (all numbers are in the header), so the row stays one line
+  const phone = branchPhones(loan.branch_phones, loan.branch_phone)[0] || '';
   return (
     <table className="w-full border-collapse">
       <tbody>
-        <tr><td className={k}>{L.branch}</td><td className={v}>{loan.branch_name}</td><td className={k}>{L.phone}</td><td className={v}>{phonesText(branchPhones(loan.branch_phones, loan.branch_phone))}</td></tr>
+        <tr><td className={k}>{L.branch}</td><td className={v}>{loan.branch_name}</td><td className={k}>{L.phone}</td><td className={`${v} whitespace-nowrap`}>{phone}</td></tr>
         <tr><td className={k}>{L.customerNo}</td><td className={v}>{loan.customer_no}</td><td className={k}>{L.date}</td><td className={v}>{date(loan.loan_date)}</td></tr>
         <tr><td className={k}>{L.name}</td><td className={v}>{loan.customer_title ? `${loan.customer_title} ` : ''}{loan.customer_name}</td><td className={k}>{L.loanNo}</td><td className={v}>{loan.bill_no}{loan.manual_bill_no ? ` (${loan.manual_bill_no})` : ''}</td></tr>
         <tr><td className={k} rowSpan={3}>{L.address}</td><td className={v} rowSpan={3}>{loan.relation_name ? `${loan.relation_type || ''} ${loan.relation_name}, ` : ''}{addr}</td><td className={k}>{L.scheme}</td><td className={v}>{loan.scheme_code}</td></tr>
@@ -52,33 +42,59 @@ function InfoGrid({ L, d }) {
   );
 }
 
+const parseSlabs = (s) => { try { return (typeof s === 'string' ? JSON.parse(s) : s) || []; } catch { return []; } };
+/** the bill shows every rate as % a year (a % a month scheme x 12), like the printed bill and the promissory note */
+const yearly = (rate, rateType) => Math.round(n(rate) * (rateType === 'MONTHLY' ? 12 : 1) * 100) / 100;
+
+/**
+ * Rate table: the columns are the loan's own scheme's periods (3 / 6 / 12 / above 12 months);
+ * one row per LTV from the schemes with the same periods - the loan's own scheme first for its LTV.
+ * A scheme with other periods (e.g. 2 slabs) is left out, so every row is complete.
+ */
+const rateRows = (loan, schemes) => {
+  const own = schemes.find((s) => s.code === loan.scheme_code) || { ltv_percent: 75, rate_type: loan.rate_type, slabs: loan.slabs_snapshot };
+  const head = parseSlabs(own.slabs);
+  const key = (sl) => sl.map((x) => x.upto_months ?? 'x').join('|');
+  const rows = new Map();
+  for (const s of [own, ...schemes]) {
+    const sl = parseSlabs(s.slabs);
+    const ltv = n(s.ltv_percent);
+    if (key(sl) !== key(head) || rows.has(ltv)) continue;
+    rows.set(ltv, sl.map((x) => yearly(x.rate, s.rate_type)));
+  }
+  return { head, rows: [...rows.entries()].sort((a, b) => a[0] - b[0]) };
+};
+
 function SlabTable({ L, d, showRate = true }) {
   const { loan, schemes, settings } = d;
-  const list = schemes.length ? schemes : [{ ltv_percent: 75, slabs: loan.slabs_snapshot }];
-  const parse = (s) => (typeof s === 'string' ? JSON.parse(s) : s) || [];
-  const head = parse(list[0].slabs);
+  const { head, rows } = rateRows(loan, schemes);
   const notes = String(settings.RECEIPT_NOTES || '').split('\n').filter(Boolean);
   const purity = n(loan.avg_purity) || 91.6;
+  const cols = Math.max(1, head.length);
+  // one scheme row with a single rate for all months: "all months" instead of "above 0 months"
+  const period = (s, i) => (s.upto_months == null ? (i === 0 ? L.allMonths : L.above(head[i - 1]?.upto_months ?? 0)) : L.upto(s.upto_months));
+  const c = `${B} px-1.5 py-[3px] align-middle`;
   return (
-    <div className="mt-2">
-      <table className="w-full border-collapse text-[11px]">
-        <tbody>
-          {showRate && <tr><td className={`${td} w-[35%] text-center text-[13px] font-bold`}>{L.interest}</td><td className={`${td} w-[14%] text-[13px]`}>{n(loan.interest_rate)}</td><td className="border-0" colSpan={3} /></tr>}
-          <tr><td className={`${td} text-center font-bold`}>{L.goldQuality}</td><td className={`${td} text-center font-bold`} colSpan={head.length}>{L.rateTenure}</td></tr>
-          <tr>
-            <td className={`${td} text-center font-bold`}>{L.perGram(purity)}</td>
-            {head.map((s, i) => <td key={i} className={`${td} text-center font-bold`}>{s.upto_months == null ? L.above(head[i - 1]?.upto_months ?? 0) : L.upto(s.upto_months)}</td>)}
+    <table className="mt-1.5 w-full table-fixed border-collapse text-[11px]">
+      <colgroup><col className="w-[33%]" />{head.map((_, i) => <col key={i} />)}</colgroup>
+      <tbody>
+        {showRate && (
+          <tr><td className={`${c} text-center text-[12.5px] font-bold`}>{L.interest}</td><td className={`${c} text-[12.5px]`}>{yearly(loan.interest_rate, loan.rate_type)}{cols > 1 ? '' : ' %'}</td>{cols > 1 && <td className="border-0" colSpan={cols - 1} />}</tr>
+        )}
+        <tr><td className={`${c} text-center font-bold`}>{L.goldQuality}</td><td className={`${c} text-center font-bold`} colSpan={cols}>{L.rateTenure}</td></tr>
+        <tr>
+          <td className={`${c} text-center font-bold`}>{L.perGram(purity)}</td>
+          {head.map((s, i) => <td key={i} className={`${c} text-center text-[10.5px] font-bold leading-tight`}>{period(s, i)}</td>)}
+        </tr>
+        {rows.map(([ltv, rates]) => (
+          <tr key={ltv}>
+            <td className={`${c} text-center font-bold whitespace-nowrap`}>{L.ltvRow(ltv)}</td>
+            {rates.map((r, j) => <td key={j} className={`${c} text-center`}>{r}%</td>)}
           </tr>
-          {list.map((s, i) => (
-            <tr key={i}>
-              <td className={`${td} text-center font-bold`}>{L.ltvRow(n(s.ltv_percent))}</td>
-              {parse(s.slabs).map((x, j) => <td key={j} className={`${td} text-center`}>{n(x.rate)}%</td>)}
-            </tr>
-          ))}
-          {notes.map((t, i) => <tr key={`n${i}`}><td className={`${td} text-[10.5px]`} colSpan={head.length + 1}>{t}</td></tr>)}
-        </tbody>
-      </table>
-    </div>
+        ))}
+        {notes.map((t, i) => <tr key={`n${i}`}><td className={`${B} px-1.5 py-px text-[10px] leading-snug`} colSpan={cols + 1}>{t}</td></tr>)}
+      </tbody>
+    </table>
   );
 }
 
@@ -86,13 +102,17 @@ function Jewels({ L, d, withAmount = true }) {
   const { loan, items } = d;
   const totalNet = items.reduce((s, i) => s + n(i.net_wt), 0) || 1;
   const perGram = n(loan.principal) / totalNet;
-  const th = `${B} px-1.5 py-1 text-center text-[11px] font-bold leading-tight`;
-  const c = `${B} px-1.5 py-0.5 text-[13px]`;
+  // each jewel's share of the loan in whole rupees; the last one takes the remainder so they add up exactly
+  const shares = items.map((i) => Math.round((n(i.net_wt) / totalNet) * n(loan.principal)));
+  if (shares.length) shares[shares.length - 1] = n(loan.principal) - shares.slice(0, -1).reduce((s, x) => s + x, 0);
+  const th = `${B} px-1.5 py-0.5 text-center text-[11px] font-bold leading-tight`;
+  const c = `${B} px-1.5 py-0.5 text-[12.5px]`;
+  const custPhoto = loan.customer_photo || loan.customer_photo_master;
   return (
-    <div className={`${B} mt-2 flex items-stretch gap-2 p-1`}>
-      {/* customer photo: the one taken with this loan, else the customer's own photo */}
-      <div className="w-24 shrink-0">{(loan.customer_photo || loan.customer_photo_master) && <img src={loan.customer_photo || loan.customer_photo_master} alt="" className="h-28 w-full object-cover" />}</div>
-      <div className="flex-1 py-2">
+    <div className={`${B} mt-1.5 flex items-stretch gap-2 p-1`}>
+      {/* customer photo: the one taken with this loan, else the customer's own photo (no photo = no empty box) */}
+      {custPhoto && <div className="w-24 shrink-0"><img src={custPhoto} alt="" className="h-24 w-full object-cover" /></div>}
+      <div className="flex-1 py-1">
         <table className="w-full border-collapse">
           <thead>
             <tr>
@@ -101,10 +121,10 @@ function Jewels({ L, d, withAmount = true }) {
             </tr>
           </thead>
           <tbody>
-            {items.map((i) => (
+            {items.map((i, k) => (
               <tr key={i.id}>
                 <td className={c}>{i.item_name}</td><td className={c}>{weight(i.gross_wt)}</td><td className={c}>{weight(i.net_wt)}</td><td className={c}>{weight(i.stone_wt)}</td><td className={c}>{i.pcs}</td>
-                {withAmount && <><td className={c}>{money(perGram)}</td><td className={c}>{money((n(i.net_wt) / totalNet) * n(loan.principal))}</td></>}
+                {withAmount && <><td className={c}>{money(perGram)}</td><td className={c}>{money(shares[k])}</td></>}
               </tr>
             ))}
             {items.length > 1 && (
@@ -116,19 +136,19 @@ function Jewels({ L, d, withAmount = true }) {
           </tbody>
         </table>
       </div>
-      <div className="w-24 shrink-0">{loan.item_photo && <img src={loan.item_photo} alt="" className="h-28 w-full object-cover" />}</div>
+      {loan.item_photo && <div className="w-24 shrink-0"><img src={loan.item_photo} alt="" className="h-24 w-full object-cover" /></div>}
     </div>
   );
 }
 
 function Declarations({ L, d }) {
   return (
-    <div className={`${B} mt-2`}>
+    <div className={`${B} mt-1.5`}>
       <div className="grid grid-cols-[58%_42%]">
-        <p className="border-r border-black p-1.5 text-[10.5px] leading-snug">{L.sanction(date(d.loan.loan_date))}</p>
-        <p className="p-1.5 text-[10.5px] leading-snug">{L.consent}</p>
+        <p className="border-r border-black px-1.5 py-1 text-[10.5px] leading-snug">{L.sanction(date(d.loan.loan_date))}</p>
+        <p className="px-1.5 py-1 text-[10.5px] leading-snug">{L.consent}</p>
       </div>
-      <div className="grid h-20 grid-cols-[29%_29%_42%] border-t border-black text-center">
+      <div className="grid h-14 grid-cols-[29%_29%_42%] border-t border-black text-center">
         <div className="flex items-end justify-center border-r border-black pb-1 text-[15px]">{L.manager}</div>
         <div className="flex items-end justify-center border-r border-black pb-1 text-[15px]">{L.accountant}</div>
         <div className="flex items-end justify-center pb-1 text-[15px] font-bold">{L.borrowerSign}</div>
@@ -136,6 +156,12 @@ function Declarations({ L, d }) {
     </div>
   );
 }
+
+/** page 1 height grows with the jewels (and the photo row): past what one sheet holds, draw it a little smaller */
+const pageZoom = (items, photo) => {
+  const load = items + (photo ? 1 : 0);
+  return load > 2 ? { zoom: Math.max(0.7, 0.975 - (load - 3) * 0.033) } : undefined;
+};
 
 export function LoanReceipt({ data }) {
   if (data.settings?.LOAN_RECEIPT_LAYOUT === 'MYBOOK') return <PawnTicket data={data} />;
@@ -149,8 +175,9 @@ export function LoanReceipt({ data }) {
 
   return (
     <div className="tamil mx-auto w-[194mm] text-black">
-      {/* ---------------- page 1 ---------------- */}
-      <div className="page-break">
+      {/* ---------------- page 1 ----------------
+          always one A4 sheet: with many jewels / photos the page is drawn a little smaller (not below 70%) */}
+      <div className="page-break" style={pageZoom(data.items.length, !!(loan.item_photo || loan.customer_photo || loan.customer_photo_master))}>
         {copy === 'DUPLICATE' && <p className="mb-1 text-right text-[10px] font-bold tracking-widest">DUPLICATE COPY</p>}
         <Header company={company} qr={data.qr} />
         <InfoGrid L={L} d={data} />
@@ -159,23 +186,24 @@ export function LoanReceipt({ data }) {
         <Declarations L={L} d={data} />
 
         {settings.PRINT_PROMISSORY_NOTE !== '0' && (
-          <div className={`${B} mt-2`}>
-            <p className="border-b border-black py-1 text-center text-[15px] font-bold">{L.pronote}</p>
-            <table className="w-full border-collapse text-[13px]">
+          <div className={`${B} mt-1.5`}>
+            <p className="border-b border-black py-0.5 text-center text-[15px] font-bold">{L.pronote}</p>
+            <table className="w-full border-collapse text-[12.5px]">
               <tbody>
-                <tr><td className={`${td} w-[22%]`}>{L.interest}</td><td className={td}>{n(loan.interest_rate)} %</td><td className={`${td} w-[22%]`}>{L.date}</td><td className={td}>{date(loan.due_date)}</td></tr>
+                {/* the promissory note is at the annual rate */}
+                <tr><td className={`${td} w-[22%]`}>{L.interest}</td><td className={td}>{yearly(loan.interest_rate, loan.rate_type)} %</td><td className={`${td} w-[22%]`}>{L.date}</td><td className={td}>{date(loan.due_date)}</td></tr>
                 <tr><td className={td}>{L.rupees}</td><td className={td} colSpan={3}>{money(loan.principal)}</td></tr>
               </tbody>
             </table>
             <p className="px-1.5 pt-1 text-[10.5px] leading-snug">{L.pronoteText(company.local_name || company.name)}</p>
-            <p className="pt-6 pb-2 text-center text-[15px] font-bold">{L.borrowerSign2}</p>
+            <p className="pt-4 pb-1 text-center text-[15px] font-bold">{L.borrowerSign2}</p>
           </div>
         )}
 
-        <div className={`${B} mt-2`}>
-          <p className="border-b border-black py-1 text-center text-[15px] font-bold">{L.receipt}</p>
+        <div className={`${B} mt-1.5`}>
+          <p className="border-b border-black py-0.5 text-center text-[15px] font-bold">{L.receipt}</p>
           <p className="px-1.5 pt-1 text-[10.5px] leading-snug">{L.receiptText}</p>
-          <p className="pt-6 pb-2 text-center text-[15px] font-bold">{L.borrowerSign2}</p>
+          <p className="pt-4 pb-1 text-center text-[15px] font-bold">{L.borrowerSign2}</p>
         </div>
       </div>
 
@@ -213,7 +241,8 @@ export function LoanReceipt({ data }) {
 /** Prepare everything the receipt needs (incl. QR) before rendering in the print frame. */
 export const buildLoanPrintData = async ({ full, company, settings, schemes, copy }) => {
   const qr = await QRCode.toDataURL(`LOAN:${full.loan.barcode || full.loan.bill_no}`, { margin: 0, width: 160 });
-  const metalSchemes = (schemes || []).filter((s) => s.metal_id === full.loan.metal_id && s.is_active);
+  // the loan's metal's schemes, plus schemes for any metal (the default scheme); rateRows keeps the complete rows only
+  const metalSchemes = (schemes || []).filter((s) => (!s.metal_id || s.metal_id === full.loan.metal_id) && Number(s.is_active) !== 0);
   const ordered = metalSchemes.sort((a, b) => n(a.ltv_percent) - n(b.ltv_percent));
   // pawn ticket barcode: loan no (8 digits) + month and year of the loan, like the desktop
   let barcode = null;

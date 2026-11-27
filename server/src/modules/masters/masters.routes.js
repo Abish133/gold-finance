@@ -87,7 +87,7 @@ router.use('/designations', createCrudRouter({
 
 /* ---------------- bank accounts (auto-creates a ledger) ---------------- */
 router.use('/bank-accounts', createCrudRouter({
-  table: 'bank_accounts', screen: 'bank_accounts', alias: 'ba', branchScoped: true,
+  table: 'bank_accounts', screen: 'bank_accounts', alias: 'ba', branchScoped: true, approval: true,   // add / edit / delete need manager approval
   select: 'SELECT ba.*, b.name AS branch_name FROM bank_accounts ba JOIN branches b ON b.id = ba.branch_id',
   fields: ['bank_name', 'bank_branch', 'account_name', 'account_no', 'ifsc', 'customer_id_at_bank', 'address', 'phone', 'opened_on', 'used_for', 'is_active'],
   booleans: ['is_active'], required: ['bank_name'], searchable: ['ba.bank_name', 'ba.account_no'],

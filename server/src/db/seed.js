@@ -88,8 +88,10 @@ const run = async () => {
     const id = (await query('INSERT INTO roles (name, description, all_branches, is_system) VALUES (:n, :d, :a, 0)', { n: name, d: `${name} (default)`, a: def.all })).insertId;
     const all = def.actions === 'all';
     const has = (a) => all || def.actions.includes(a);
-    const vals = def.screens.map((k) => [id, k, 1, +has('add'), +has('edit'), +has('delete'), +has('print'), +(all || has('export'))]);
-    await pool.query('INSERT INTO role_permissions (role_id, screen_key, can_view, can_add, can_edit, can_delete, can_print, can_export) VALUES ?', [vals]);
+    // manager approval: Branch Manager approves (has the "approvals" screen) and needs none; every other role needs it
+    const approval = name === 'Branch Manager' ? 0 : 1;
+    const vals = def.screens.map((k) => [id, k, 1, +has('add'), +has('edit'), +has('delete'), +has('print'), +(all || has('export')), approval]);
+    await pool.query('INSERT INTO role_permissions (role_id, screen_key, can_view, can_add, can_edit, can_delete, can_print, can_export, needs_approval) VALUES ?', [vals]);
   }
 
   /* super admin */

@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApprovalDraft } from '@/features/approvals/draftEdit';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, Trash2, Save, LogOut, ListChecks, Eraser, CheckSquare, X, ScanLine } from 'lucide-react';
@@ -9,7 +10,7 @@ import dayjs from 'dayjs';
 import { Button, ConfirmDrawer, DataTable, Drawer, Field, Input, Select } from '@/components/ui';
 import { useFetch, useLookups } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { amount, date, n, round2, today, weight } from '@/lib/format';
 import { useKeys } from '@/features/loans/desk';
 import { NeedBranch } from '@/components/common/NeedBranch';
@@ -72,8 +73,25 @@ export default function BankLoanPage() {
     if (sure !== true) return setAsk(true);
     setAsk(false);
     setSaving(true);
-    try { await api.post('/bank/pledges', { ...f, loan_ids: sel }); toast.success(`Bank loan ${f.pledge_no} saved · ${sel.length} loans`); qc.invalidateQueries({ queryKey: ['/bank/pledges'] }); avail.refetch(); setF(blank()); setSel([]); setCur(null); } catch (e) { toast.error(e.message); } finally { setSaving(false); }
+    try { await api.post('/bank/pledges', { ...f, loan_ids: sel }); toast.success(`Bank loan ${f.pledge_no} saved · ${sel.length} loans`); qc.invalidateQueries({ queryKey: ['/bank/pledges'] }); avail.refetch(); setF(blank()); setSel([]); setCur(null); } catch (e) {
+      if (isQueued(e)) { setF(blank()); setSel([]); setCur(null); return; }   // sent for manager approval
+      toast.error(e.message);
+    } finally { setSaving(false); }
   };
+  // manager correcting a draft (Approvals → Open in screen): fill the screen from it; Save approves it with the changes
+  const draft = useApprovalDraft('bank_pledge');
+  useEffect(() => {
+    if (!avail.data) return;
+    const b = draft.take();
+    if (!b) return;
+    const keep = Object.fromEntries(Object.keys(blank()).map((k) => [k, b[k] == null ? '' : String(b[k])]));
+    setF({ ...blank(), ...keep, pledge_date: b.pledge_date ? String(b.pledge_date).slice(0, 10) : today(), received_mode: b.received_mode || 'BANK',
+      ...(b.received_bank_account_id ? { received_bank_account_id: String(b.received_bank_account_id) } : {}), ...(b.remarks ? { remarks: b.remarks } : {}) });
+    const ids = (b.loan_ids || []).map(Number);
+    const missing = ids.filter((id) => !(avail.data || []).some((l) => l.id === id));
+    if (missing.length) toast.warning(`${missing.length} of the draft's loans are no longer available (released or already at a bank) - they are left out`);
+    setSel(ids.filter((id) => !missing.includes(id)));
+  }, [draft.key, avail.data]); // eslint-disable-line react-hooks/exhaustive-deps
   useKeys({ f2: () => save(), f4: openPick, 'ctrl+n': () => { setF(blank()); setSel([]); setCur(null); }, delete: remove, escape: () => navigate('/') }, [f, sel, cur, firstDate]);
   if (isAllBranches) return <NeedBranch action="make a bank loan" />;
   if (lk && !banks.length) return <div className="card space-y-3 p-6 text-sm"><p>No bank for bank loans (potali) found. Add the bank in Bank Accounts, or set its Used For to Pledge or Both.</p><Button onClick={() => navigate('/bank/accounts')}>Open Bank Accounts</Button></div>;
@@ -88,6 +106,7 @@ export default function BankLoanPage() {
   return (
     /* fit-screen: the page fits the window; tables and panels scroll on their own */
     <div className="desk fit-screen animate-rise flex flex-col gap-2 xl:min-h-0 xl:flex-1">
+      {draft.banner}
       <section className="navy-gradient flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md px-4 py-2 text-white">
         <div className="flex min-w-0 flex-1 items-baseline gap-3"><h1 className="text-lg font-bold whitespace-nowrap">Bank Loan</h1><p className="hidden truncate text-[12px] text-white/60 lg:block">Pledge customer loans with a bank</p></div>
         <div className="rounded-md border border-white/15 px-3 py-1 text-center"><p className="text-[10px] font-semibold tracking-wider text-white/55 uppercase">Billing date</p><p className="font-bold">{dayjs().format('DD/MM/YYYY')}</p></div>

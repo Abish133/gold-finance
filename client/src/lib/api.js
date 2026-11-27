@@ -19,6 +19,30 @@ export class ApiError extends Error {
   }
 }
 
+/**
+ * The entry was not saved: it waits as a draft for a manager (server answered 202, see Approvals).
+ * Screens catch it with isQueued(e) and clear the form; a global toast (AppLayout) tells the user.
+ */
+export class ApprovalQueued extends ApiError {
+  constructor(message, approval) {
+    super(202, message);
+    this.queued = true;
+    this.approval = approval;
+  }
+}
+export const isQueued = (e) => !!e?.queued;
+export const APPROVAL_EVENT = 'gf:approval-queued';
+
+/**
+ * Manager correcting a draft in its own screen (Approvals → Open in screen, ?approval=ID):
+ * the screen's Save goes to the request instead of the real endpoint - the manager's version is stored and approved
+ * (still waiting: approve with the changes; already approved: save the changes). Nothing is saved to the books here;
+ * the counter completes it as before. Set by useApprovalDraft, cleared when the screen closes.
+ */
+let approvalEdit = null;
+export const setApprovalEdit = (v) => { approvalEdit = v; };
+const strip = (u) => String(u || '').split('?')[0].replace(/\/+$/, '');
+
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
 
@@ -33,7 +57,24 @@ const toQuery = (params) => {
   return s ? `?${s}` : '';
 };
 
+/** the entries that go through manager approval - while correcting a draft, no other such entry may be saved for real */
+const GATED = /^\/(loans(\/old)?|loans\/\d+(\/(interest|part-payment|topup|release|renew))?|bank\/pledges|masters\/bank-accounts(\/\d+)?)$/;
+
 const request = async (method, url, { params, body, signal, raw } = {}) => {
+  const ed = approvalEdit;
+  if (ed && method !== 'GET' && GATED.test(strip(url)) && !(method === ed.method && strip(url) === strip(ed.apiPath))) {
+    throw new ApiError(409, `This would make a different entry than request #${ed.id} (e.g. interest only ↔ with part amount). Reject the request with a note and ask the counter to enter it again.`);
+  }
+  if (ed && method === ed.method && strip(url) === strip(ed.apiPath) && !(body instanceof FormData)) {
+    const clean = { ...(body || {}) };
+    delete clean.approval; delete clean.approval_request_id;
+    if (ed.status === 'PENDING') await request('POST', `/approvals/${ed.id}/approve`, { body: { body: clean, note: ed.note || 'Corrected by the manager in the entry screen' } });
+    else await request('PUT', `/approvals/${ed.id}`, { body: { body: clean } });
+    approvalEdit = null;
+    const message = ed.status === 'PENDING' ? `Approved request #${ed.id} with your changes` : `Request #${ed.id} updated with your changes`;
+    window.dispatchEvent(new CustomEvent(APPROVAL_EVENT, { detail: { message, approval: { id: ed.id }, managerEdit: true } }));
+    throw new ApprovalQueued(message, { id: ed.id, managerEdit: true });
+  }
   const isForm = body instanceof FormData;
   const res = await fetch(`/api${url}${toQuery(params)}`, {
     method,
@@ -50,6 +91,10 @@ const request = async (method, url, { params, body, signal, raw } = {}) => {
   if (!res.ok) {
     if (res.status === 401 && !url.startsWith('/auth/login')) onUnauthorized();
     throw new ApiError(res.status, data?.message || `Request failed (${res.status})`, data?.details);
+  }
+  if (res.status === 202 && data?.approval) {
+    window.dispatchEvent(new CustomEvent(APPROVAL_EVENT, { detail: { message: data.message, approval: data.approval } }));
+    throw new ApprovalQueued(data.message, data.approval);
   }
   return data;
 };

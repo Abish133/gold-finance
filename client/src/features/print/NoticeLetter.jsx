@@ -1,6 +1,6 @@
-import clsx from 'clsx';
 import { money, date, weight, amount, today } from '@/lib/format';
 import { letterhead, loanBranch } from '@/lib/branchInfo';
+import { PrintHeader } from './PrintHeader';
 
 const TYPE = { REMINDER: 'Reminder', FIRST: 'First Notice', SECOND: 'Second Notice', FINAL: 'Final Notice before Auction', AUCTION: 'Auction Intimation' };
 export const NOTICE_FORMATS = [
@@ -35,16 +35,8 @@ function Body({ l, company, type, auctionDate, auctionTime }) {
   );
 }
 
-function Head({ company, small }) {
-  return (
-    <div className="border-b-2 border-black pb-2 text-center">
-      <p className={clsx('font-extrabold text-[#c0392b]', small ? 'text-base' : 'text-xl')}>{company.name}</p>
-      <p className="text-[11px]">{companyLine(company)}</p>
-      {company.licence_no && <p className="text-[11px]">Licence No: {company.licence_no}</p>}
-      {phoneLine(company) && <p className="text-[11px]">Ph: {phoneLine(company)}</p>}
-    </div>
-  );
-}
+/** the shop's letterhead (logo, name, licence, address, mobile) - same as every print */
+const Head = ({ company, small }) => <PrintHeader company={company} size={small ? 'sm' : 'md'} />;
 
 /* Desktop notice (MyBook): one letter per customer with all the customer's loans in a table.
    FIRST = PRE-AUCTION NOTICE (ref FN/..), REGISTERED = AUCTION NOTICE (REGISTERED POST) with the auction date (ref RN/..). */
@@ -62,12 +54,7 @@ function DeskNotice({ group, company, registered, auctionDate, auctionTime }) {
   const place = [company.name, company.address1].filter(Boolean).join(', ');
   return (
     <div className="page-break pb-6 text-[13px] leading-relaxed text-black">
-      <div className="border-b-4 border-double border-[#1f3a5f] pb-2 text-center">
-        <p className="text-2xl font-bold text-[#1f3a5f]">{company.name}</p>
-        <p>{companyLine(company)}</p>
-        {phoneLine(company) && <p>Ph: {phoneLine(company)}</p>}
-        {company.licence_no && <p>Licence No: {company.licence_no}</p>}
-      </div>
+      <PrintHeader company={company} size="md" />
       <div className="mt-3 flex justify-between"><span>Ref No: {registered ? 'RN' : 'FN'}/{l.bill_no}</span><span>Date: {date(today())}</span></div>
       <div className="mt-2 flex gap-6"><span className="font-bold">To:</span><span>{oneLine(l)}</span></div>
       <p className="mt-3 text-center text-lg font-bold text-[#1f3a5f]">{registered ? 'AUCTION NOTICE (REGISTERED POST)' : 'PRE-AUCTION NOTICE'}</p>

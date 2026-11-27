@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { query, queryOne } from '#config/db.js';
 import { permit, permitAny, can } from '#middleware/auth.js';
 import { requireBranch } from '#middleware/branch.js';
+import { approvalGate } from '#middleware/approval.js';
 import { upload, publicPath } from '#middleware/upload.js';
 import { ApiError } from '#utils/ApiError.js';
 import { parseListQuery, paged } from '#utils/pagination.js';
@@ -148,12 +149,13 @@ router.post('/stickers/printed', permit('loan_sticker', 'print'), async (req, re
 });
 
 /* ---------------- create ---------------- */
-router.post('/', permit('loan_new', 'add'), requireBranch, async (req, res) => {
+// approvalGate: the role's entry waits as a draft for a manager (Roles & Permissions -> Needs approval)
+router.post('/', permit('loan_new', 'add'), requireBranch, approvalGate('loan_new'), async (req, res) => {
   const id = await svc.createLoan(req, req.body, 'NEW');
   res.status(201).json({ data: await svc.getLoanFull(req, id) });
 });
 
-router.post('/old', permit('loan_old', 'add'), requireBranch, async (req, res) => {
+router.post('/old', permit('loan_old', 'add'), requireBranch, approvalGate('loan_old'), async (req, res) => {
   const id = await svc.createLoan(req, req.body, 'OLD');
   res.status(201).json({ data: await svc.getLoanFull(req, id) });
 });
@@ -168,7 +170,7 @@ router.get('/:id/calc', anyLoan, async (req, res) => {
   res.json({ data: full.calc });
 });
 
-router.put('/:id', permit('loan_edit', 'edit'), async (req, res) => {
+router.put('/:id', permit('loan_edit', 'edit'), approvalGate('loan_edit'), async (req, res) => {
   await svc.editLoan(req, req.params.id, req.body);
   res.json({ data: await svc.getLoanFull(req, req.params.id) });
 });
@@ -188,29 +190,29 @@ router.post('/upload/temp', permitAny(['loan_new', 'loan_old', 'loan_release', '
   res.json({ data: { path: publicPath(req.file) } });
 });
 
-router.post('/:id/interest', permit('loan_interest', 'add'), requireBranch, async (req, res) => {
+router.post('/:id/interest', permit('loan_interest', 'add'), requireBranch, approvalGate('loan_interest'), async (req, res) => {
   const t = await svc.payInterest(req, req.params.id, req.body);
   res.status(201).json({ data: { transaction: t, loan: await svc.getLoanFull(req, req.params.id) } });
 });
 
-router.post('/:id/part-payment', permit('loan_part_payment', 'add'), requireBranch, async (req, res) => {
+router.post('/:id/part-payment', permit('loan_part_payment', 'add'), requireBranch, approvalGate('loan_part_payment'), async (req, res) => {
   // interest taken on the same receipt needs the Interest Receipt permission too
   if (num(req.body?.interest_amount) > 0 && !can(req.user, 'loan_interest', 'add')) throw ApiError.forbidden('You are not allowed to receive interest - take the part amount only');
   const t = await svc.partPayment(req, req.params.id, req.body);
   res.status(201).json({ data: { transaction: t, loan: await svc.getLoanFull(req, req.params.id) } });
 });
 
-router.post('/:id/topup', permit('loan_topup', 'add'), requireBranch, async (req, res) => {
+router.post('/:id/topup', permit('loan_topup', 'add'), requireBranch, approvalGate('loan_topup'), async (req, res) => {
   const t = await svc.topUp(req, req.params.id, req.body);
   res.status(201).json({ data: { transaction: t, loan: await svc.getLoanFull(req, req.params.id) } });
 });
 
-router.post('/:id/release', permit('loan_release', 'add'), requireBranch, async (req, res) => {
+router.post('/:id/release', permit('loan_release', 'add'), requireBranch, approvalGate('loan_release'), async (req, res) => {
   const t = await svc.releaseLoan(req, req.params.id, req.body);
   res.status(201).json({ data: { transaction: t, loan: await svc.getLoanFull(req, req.params.id) } });
 });
 
-router.post('/:id/renew', permit('loan_renewal', 'add'), requireBranch, async (req, res) => {
+router.post('/:id/renew', permit('loan_renewal', 'add'), requireBranch, approvalGate('loan_renewal'), async (req, res) => {
   const newId = await svc.renewLoan(req, req.params.id, req.body);
   res.status(201).json({ data: await svc.getLoanFull(req, newId) });
 });

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useApprovalDraft } from '@/features/approvals/draftEdit';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, Pencil, Trash2, FileDown, FileSpreadsheet, BookOpen, Printer, LogOut, Building2, Search } from 'lucide-react';
@@ -7,7 +8,7 @@ import clsx from 'clsx';
 import { Button, ConfirmDrawer, Drawer, Field, Input, Select, Textarea } from '@/components/ui';
 import { useFetch, useCompany } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { printTable } from '@/lib/printTable';
 import { exportCsv } from '@/lib/exporters';
 import { amount, n } from '@/lib/format';
@@ -39,10 +40,19 @@ export default function BankAccountsPage() {
       const body = Object.fromEntries(Object.entries(edit).filter(([k]) => [...FIELDS.map((f) => f[0]), 'used_for', 'address', 'is_active'].includes(k)));
       if (edit.id) await api.put(`/masters/bank-accounts/${edit.id}`, body); else await api.post('/masters/bank-accounts', body);
       toast.success('Bank saved'); setEdit(null); refresh();
-    } catch (e) { toast.error(e.message); }
+    } catch (e) { if (isQueued(e)) { setEdit(null); return; } toast.error(e.message); }   // sent for manager approval
   };
-  const remove = async () => { try { await api.del(`/masters/bank-accounts/${sel.id}`); toast.success('Bank deleted'); setDel(false); setSel(null); refresh(); } catch (e) { toast.error(e.message); } };
+  const remove = async () => { try { await api.del(`/masters/bank-accounts/${sel.id}`); toast.success('Bank deleted'); setDel(false); setSel(null); refresh(); } catch (e) { if (isQueued(e)) { setDel(false); return; } toast.error(e.message); } };
   const print = () => printTable({ title: 'Bank Accounts', company, columns: cols, rows });
+  // manager correcting a draft (Approvals → Open in screen): the add / edit form opens with the draft; Save approves it with the changes
+  const draft = useApprovalDraft('bank_accounts');
+  useEffect(() => {
+    const b = draft.take();
+    if (!b) return;
+    const id = draft.request.method === 'PUT' ? draft.request.entity_id : null;
+    const now = id ? data.find((r) => r.id === id) : null;
+    setEdit({ ...(now || {}), ...b, ...(id ? { id } : {}), used_for: b.used_for || now?.used_for || 'BOTH', is_active: b.is_active ?? now?.is_active ?? 1 });
+  }, [draft.key]); // eslint-disable-line react-hooks/exhaustive-deps
   useKeys({ 'ctrl+n': () => !isAllBranches && setEdit({ used_for: 'BOTH', is_active: 1 }), f2: () => sel && setEdit(sel), delete: () => sel && setDel(true), f6: () => navigate('/bank/book'), f9: print, 'ctrl+p': print, 'ctrl+e': () => exportCsv('bank-accounts', cols, rows), escape: () => navigate('/') }, [sel, rows]);
   const tile = (l, v, h, bar) => (
     <div className="relative min-w-0 border-ink-200 px-3 py-1.5 pl-4 not-last:border-r dark:border-ink-800">
@@ -54,6 +64,7 @@ export default function BankAccountsPage() {
   return (
     /* fit-screen: the page fits the window; tables and panels scroll on their own */
     <div className="desk fit-screen animate-rise flex flex-col gap-2 xl:min-h-0 xl:flex-1">
+      {draft.banner}
       <section className="navy-gradient flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md px-4 py-2 text-white"><h1 className="text-lg font-bold whitespace-nowrap">Bank Accounts</h1><p className="hidden truncate text-[12px] text-white/60 lg:block">Banks for bank loans (potali) and for online / card / cheque money</p></section>
       <div className="flex items-end gap-3 shrink-0 rounded-md border border-ink-200 bg-white px-3 py-2 dark:border-ink-800 dark:bg-ink-900"><Field label="Search bank / branch / a/c no" className="w-96"><Input autoFocus prefix={<Search className="size-3.5" />} value={q} onChange={(e) => setQ(e.target.value)} /></Field><span className="ml-auto pb-2 text-[11px] text-ink-500">{rows.length} of {data.length} bank accounts</span></div>
       <div className="grid shrink-0 grid-cols-2 overflow-hidden rounded-md border border-ink-200 bg-white sm:grid-cols-4 dark:border-ink-800 dark:bg-ink-900">

@@ -9,7 +9,7 @@ import { upload, publicPath } from '#middleware/upload.js';
 import { createCrudRouter } from '#utils/crudFactory.js';
 import { ApiError } from '#utils/ApiError.js';
 import { parseListQuery, paged } from '#utils/pagination.js';
-import { SCREENS, SCREEN_KEYS } from '#config/screens.js';
+import { SCREENS, SCREEN_KEYS, APPROVAL_SCREENS } from '#config/screens.js';
 import { audit } from '#services/audit.service.js';
 import { getSettings, saveSettings, DEFAULTS } from '#services/settings.service.js';
 import { peekNumber, setNumber } from '#services/sequence.service.js';
@@ -81,7 +81,8 @@ router.use('/branches', createCrudRouter({
 }));
 
 /* ---------------- roles & permissions ---------------- */
-router.get('/screens', (_req, res) => res.json({ data: SCREENS }));
+// approval: true = the screen has the "Needs approval" tick in Roles & Permissions
+router.get('/screens', (_req, res) => res.json({ data: SCREENS.map((s) => ({ ...s, approval: APPROVAL_SCREENS.includes(s.key) })) }));
 
 router.use('/roles', createCrudRouter({
   table: 'roles', screen: 's_roles', alias: 'r',
@@ -104,8 +105,10 @@ router.use('/roles', createCrudRouter({
         await tx.query('DELETE FROM role_permissions WHERE role_id = :id', { id: roleId });
         const rows = perms.filter((p) => SCREEN_KEYS.has(p.screen_key));
         if (rows.length) {
-          const vals = rows.map((p) => [roleId, p.screen_key, +!!p.can_view, +!!p.can_add, +!!p.can_edit, +!!p.can_delete, +!!p.can_print, +!!p.can_export]);
-          await tx.conn.query('INSERT INTO role_permissions (role_id, screen_key, can_view, can_add, can_edit, can_delete, can_print, can_export) VALUES ?', [vals]);
+          // needs_approval: ticked = this role's entries wait for a manager; not sent = needs approval (the safe default)
+          const vals = rows.map((p) => [roleId, p.screen_key, +!!p.can_view, +!!p.can_add, +!!p.can_edit, +!!p.can_delete, +!!p.can_print, +!!p.can_export,
+            p.needs_approval === undefined || p.needs_approval === null ? 1 : +!!p.needs_approval]);
+          await tx.conn.query('INSERT INTO role_permissions (role_id, screen_key, can_view, can_add, can_edit, can_delete, can_print, can_export, needs_approval) VALUES ?', [vals]);
         }
       });
       invalidateUserCache();

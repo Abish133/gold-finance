@@ -7,6 +7,7 @@ import { Button, Field, Input, Select } from '@/components/ui';
 import { useFetch, useCompany } from '@/hooks/useApi';
 import { api } from '@/lib/api';
 import { printElement } from '@/lib/print';
+import { PrintHeader } from '@/features/print/PrintHeader';
 import { ExitButton, useKeys } from '@/features/loans/desk';
 import PrintSettingsPage from './PrintSettingsPage';
 import LabelDesigner from './LabelDesigner';
@@ -37,7 +38,7 @@ export default function PrinterSetupPage() {
   const save = async () => {
     try { await api.put('/admin/settings?scope=global', Object.fromEntries(DOCS.flatMap(([d]) => [[key(d, 'PAPER'), v[key(d, 'PAPER')] || 'A4'], [key(d, 'COPIES'), v[key(d, 'COPIES')] || '1']]).filter(([k]) => k in (data || {})))); toast.success('Printer setup saved'); qc.invalidateQueries({ queryKey: ['/admin/settings'] }); } catch (e) { toast.error(e.message); }
   };
-  const test = () => printElement(<div className="p-6 text-black"><p className="text-xl font-bold">{company?.name}</p><p>Test print · {DOCS.find((d) => d[0] === sel)[1]} · paper {v[key(sel, 'PAPER')] || 'A4'}</p></div>, { title: 'Test print' });
+  const test = () => printElement(<div className="p-2 text-black"><PrintHeader company={company || {}} size="md" title="Test print" subtitle={`${DOCS.find((d) => d[0] === sel)[1]} · paper ${v[key(sel, 'PAPER')] || 'A4'}`} /></div>, { title: 'Test print' });
   useKeys({ f2: save, f7: test }, [v, sel]);
   const cur = DOCS.find((d) => d[0] === sel);
   return (

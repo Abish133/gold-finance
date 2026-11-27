@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApprovalDraft } from '@/features/approvals/draftEdit';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus, Printer, Tag, CheckCircle2, AlertTriangle, UserPlus, ListChecks, FileText, Search, BookOpen, Layers, IndianRupee, Percent, TrendingUp, Receipt, Coins, StickyNote } from 'lucide-react';
@@ -14,7 +15,7 @@ import { useAuth } from '@/context/AuthContext';
 import { usePrinter } from '@/features/print/usePrinter';
 import { printElement } from '@/lib/print';
 import { Stickers } from '@/features/print/Sticker';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { money, amount, n, round2, today, weight, date } from '@/lib/format';
 import { whatsappAfterSave } from '@/lib/whatsapp';
 import { useInterestChoice, InterestChoice } from './InterestChoice';
@@ -280,8 +281,11 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   // scheme is optional: empty by default; with none chosen the loan follows the default scheme's rules (rate, LTV, counting)
   const chosen = schemes.find((s) => String(s.id) === String(schemeId));
   const scheme = chosen || defaultSchemeOf(lk?.schemes);
+  // manager correcting a draft (Approvals → Open in screen): the draft's own rate / type / due date win over the scheme's defaults once
+  const held = useRef(null);
   useEffect(() => {
     if (!scheme) return;
+    if (held.current) { set(held.current); held.current = null; return; }
     // the rate box is % a year: a % a month scheme rate is shown × 12 (1.5% p.m. -> 18% p.a.)
     const sr = parseSlabs(scheme.slabs)[0]?.rate;
     set({ interest_rate: sr == null ? '' : String(scheme.rate_type === 'MONTHLY' ? round2(n(sr) * 12) : n(sr)), interest_type: f.interest_type || settings?.DEFAULT_INTEREST_TYPE || 'SIMPLE',
@@ -309,6 +313,27 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const advance = icAdv.interest;
   const doc = n(f.doc_charges);
   const netPay = round2(principal - doc - advance - n(f.other_charges));
+
+  // manager correcting a draft (Approvals → Open in screen): fill the screen from it; Save approves it with the changes
+  const draft = useApprovalDraft(isOld ? 'loan_old' : 'loan_new');
+  useEffect(() => {
+    if (!lk || !settings) return;
+    const b = draft.take();
+    if (!b) return;
+    if (b.customer_id) api.get(`/customers/${b.customer_id}`).then((r) => setCustomer(r.data)).catch(() => {});
+    setLoanOn(b.loan_on || 'GOLD');
+    setSchemeId(b.scheme_id ? String(b.scheme_id) : '');
+    const kept = { interest_rate: String(b.interest_rate ?? ''), interest_type: b.interest_type || '', due_date: b.due_date ? String(b.due_date).slice(0, 10) : '' };
+    held.current = kept;
+    set({
+      ...kept, principal: String(b.principal ?? ''), doc_charges: String(b.doc_charges ?? 0), other_charges: n(b.other_charges) ? String(b.other_charges) : '',
+      loan_date: b.loan_date ? String(b.loan_date).slice(0, 10) : today(), manual_bill_no: b.manual_bill_no || '', remarks: b.remarks || '', loan_no: b.loan_no ? String(b.loan_no) : '',
+      ...(isOld ? { gold_rate: b.rate_per_gram ? String(b.rate_per_gram) : '', silver_rate: b.silver_rate ? String(b.silver_rate) : '' } : {}),
+    });
+    setItems((b.items || []).map((it, k) => ({ ...it, key: `draft-${k}-${it.item_name}`, metal: it.metal_id && it.metal_id === silverM?.id ? 'SILVER' : 'GOLD' })));
+    setPhoto(b.item_photo || null);
+    icAdv.set(n(b.advance_interest) > 0 ? { mode: 'AMOUNT', amount: String(b.advance_interest) } : { mode: 'NONE' });
+  }, [draft.key, lk, settings]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // live "till today" for old loans
   const [till, setTill] = useState(null);
@@ -341,7 +366,8 @@ export default function NewLoanPage({ mode = 'NEW' }) {
       if (settings?.PRINT_AFTER_LOAN !== '0') printLoan(r.data);
       if (!isOld) whatsappAfterSave(settings, 'LOAN', r.data);   // desktop: receipt opens straight after saving (System Control PLR)
     },
-    onError: (e) => toast.error(e.message),
+    // sent for manager approval: nothing saved yet - clear the screen for the next customer (Approvals completes it)
+    onError: (e) => { if (isQueued(e)) { setStep(null); reset(); return; } toast.error(e.message); },
   });
 
   const reset = () => { setResetN((x) => x + 1); setCustomer(null); setItems([]); setPhoto(null); setEditing(null); set({ principal: '', other_charges: '', manual_bill_no: '', remarks: '', loan_no: '' }); };
@@ -374,7 +400,7 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const right = (
     <Panel title="Loan" bodyClassName="flex flex-col gap-2">
       <div className="space-y-2">
-        <Field label="Scheme (optional)"><Select prefix={<Layers className="size-3.5" />} value={chosen ? String(chosen.id) : ''} onChange={(e) => setSchemeId(e.target.value)} placeholder="No scheme" options={schemes.map((s) => ({ value: s.id, label: `${s.code} · ${s.name} (${n(s.ltv_percent)}%)` }))} /></Field>
+        <Field label="Scheme (optional)"><Select prefix={<Layers className="size-3.5" />} value={chosen ? String(chosen.id) : ''} onChange={(e) => { held.current = null; setSchemeId(e.target.value); }} placeholder="No scheme" options={schemes.map((s) => ({ value: s.id, label: `${s.code} · ${s.name} (${n(s.ltv_percent)}%)` }))} /></Field>
         <Field label="Loan amount (₹)" error={principal > eligible && settings?.ALLOW_LOAN_ABOVE_ELIGIBLE !== '1' && scheme?.calc_mode !== 'MYBOOK' ? `Above eligible ${money(eligible)}` : null}>
           <div className="flex gap-1"><Input prefix={<IndianRupee className="size-4" />} type="number" className="h-12 text-xl font-bold" value={f.principal} onChange={(e) => set({ principal: e.target.value })} />
             <Button variant="soft" className="h-12" onClick={() => set({ principal: String(eligible) })} title="Use eligible amount">Max</Button></div>
@@ -410,6 +436,7 @@ export default function NewLoanPage({ mode = 'NEW' }) {
 
   return (
     <>
+      {draft.banner}
       <DeskScreen
         title={isOld ? 'Old Loan Entry' : 'New Loan'}
         subtitle={isOld ? 'Old bill book loans - opening entry, not in today\'s cash' : 'Customer, pledge items and loan amount'}

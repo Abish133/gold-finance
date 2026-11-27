@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import { rateText } from '@/lib/rateUnits';
 import { amount, inWords, n, weight } from '@/lib/format';
+import { PrintHeader } from './PrintHeader';
 
 const TITLES = {
   INTEREST: 'INTEREST RECEIPT', PART_PAYMENT: 'PART PAYMENT RECEIPT', TOPUP: 'TOP-UP RECEIPT', RELEASE: 'RELEASE RECEIPT',
@@ -17,16 +18,8 @@ const Row = ({ k, v, bold, indent }) => (
   <div className={`flex justify-between py-[3px] ${bold ? 'font-bold' : ''}`}><span className={indent ? 'pl-4' : ''}>{k}</span><span className="text-right">{v}</span></div>
 );
 
-function Head({ company, small }) {
-  return (
-    <div className="border-b border-black pb-2 text-center">
-      <p className="text-2xl font-bold">{company.name}</p>
-      <p className={small ? 'text-[12px] text-ink-600' : 'text-[13px]'}>{[company.address1, company.address2, company.address3].filter(Boolean).join(', ')}</p>
-      {(company.mobile || company.phone) && <p className={small ? 'text-[12px] text-ink-600' : 'text-[13px]'}>{small ? 'Phone' : 'Ph:'} {[company.mobile, company.phone].filter(Boolean).join(', ')}</p>}
-      {company.licence_no && <p className={small ? 'text-[12px] text-ink-600' : 'text-[13px]'}>Licence No: {company.licence_no}</p>}
-    </div>
-  );
-}
+/** the shop's letterhead: logo, name, licence, address, mobile (same as every print) */
+const Head = ({ company }) => <PrintHeader company={company} size="md" />;
 const Signs = ({ company, release }) => (
   <div className={`mt-14 flex justify-between text-[13px] ${release ? 'text-ink-600' : ''}`}><span>{release ? 'Customer signature' : 'Customer Sign'}</span><span>{release ? `For ${company.name}` : 'Authorised Sign'}</span></div>
 );
@@ -80,7 +73,7 @@ function ReleaseReceipt({ data }) {
   const pays = txn.payments || [];
   return (
     <div className="mx-auto w-[160mm] text-[15px] text-black">
-      <Head company={company} small />
+      <Head company={company} />
       <div className="mt-2 flex justify-between text-lg font-bold"><span>RELEASE RECEIPT</span><span>No {loan.release_no ?? txn.release_no ?? txn.receipt_no}</span></div>
       <div className="flex justify-between font-bold"><span>Loan No {loan.bill_no}{loan.manual_bill_no ? `  ·  Bill Book ${loan.manual_bill_no}` : ''}</span><span>Date {d(txn.txn_date)}</span></div>
       <p>Customer: {loan.customer_title ? `${loan.customer_title} ` : ''}{loan.customer_name}   (A/c {loan.customer_no})</p>

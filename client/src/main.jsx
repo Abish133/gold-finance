@@ -17,7 +17,8 @@ const queryClient = new QueryClient({
       staleTime: 30_000,
       gcTime: 10 * 60_000,
       refetchOnWindowFocus: false,
-      retry: (count, err) => err?.status >= 500 && count < 2,
+      // 503 = the database needs an update - asking again will not help, so show the message at once
+      retry: (count, err) => err?.status >= 500 && err.status !== 503 && count < 2,
     },
   },
 });

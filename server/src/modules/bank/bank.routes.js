@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import { query, queryOne, withTransaction } from '#config/db.js';
 import { permit } from '#middleware/auth.js';
 import { requireBranch, assertBranch } from '#middleware/branch.js';
+import { approvalGate } from '#middleware/approval.js';
 import { ApiError } from '#utils/ApiError.js';
 import { parseListQuery, paged } from '#utils/pagination.js';
 import { round2, num } from '#utils/money.js';
@@ -120,7 +121,7 @@ router.get('/pledges/:id', permit('bank_pledge', 'view'), async (req, res) => {
   res.json({ data: { ...bp, loans, calc: bankInterest(bp, req.query.date || dayjs()) } });
 });
 
-router.post('/pledges', permit('bank_pledge', 'add'), requireBranch, async (req, res) => {
+router.post('/pledges', permit('bank_pledge', 'add'), requireBranch, approvalGate('bank_pledge'), async (req, res) => {
   const b = req.body;
   const date = await ensureDateOpen(req, b.pledge_date);
   const ids = (b.loan_ids || []).map(Number).filter(Boolean);

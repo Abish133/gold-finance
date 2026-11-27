@@ -17,6 +17,7 @@ import toolsRoutes from '#modules/tools/tools.routes.js';
 import deskRoutes from '#modules/desk/desk.routes.js';
 import deskReportRoutes from '#modules/desk/deskReports.routes.js';
 import publicRoutes from '#modules/public/public.routes.js';
+import approvalsRoutes from '#modules/approvals/approvals.routes.js';
 
 const api = Router();
 
@@ -37,6 +38,7 @@ api.use('/employees', employeesRoutes);
 api.use('/bank', bankRoutes);
 api.use('/auction', auctionRoutes);
 api.use('/tools', toolsRoutes);
+api.use('/approvals', approvalsRoutes);   // manager approval drafts (see middleware/approval.js)
 api.use('/desk/rep', deskReportRoutes);
 api.use('/desk', deskRoutes);
 

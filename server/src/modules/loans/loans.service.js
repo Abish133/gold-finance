@@ -70,6 +70,10 @@ export const calcOptions = (settings) => ({
 export const checkApproval = async (req, amount, settings, what = 'Discount') => {
   const limit = num(settings.DISCOUNT_APPROVAL_LIMIT, 0);
   if (!limit || num(amount) <= limit) return null;
+  // a draft the manager approved (Approvals screen): that approval covers the discount too
+  if (req.approvedRequest?.approvedBy) return req.approvedRequest.approvedBy;
+  // checking an entry before it goes for manager approval: the manager's approval will cover the discount
+  if (req.approvalDryRun) return null;
   if (can(req.user, 'admin_approval', 'add')) return req.user.id;
   const a = req.body?.approval;
   if (!a?.username || !a?.password) throw new ApiError(428, `${what} above ₹${limit} needs admin approval`, { needApproval: true, limit });

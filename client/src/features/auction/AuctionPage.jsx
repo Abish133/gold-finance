@@ -12,6 +12,7 @@ import { api } from '@/lib/api';
 import { printElement } from '@/lib/print';
 import { exportCsv } from '@/lib/exporters';
 import { NoticeLetters } from '@/features/print/NoticeLetter';
+import { PrintHeader } from '@/features/print/PrintHeader';
 import { amount, date, n, today, weight } from '@/lib/format';
 import { useKeys } from '@/features/loans/desk';
 import { PageActions } from '@/components/common/PageActions';
@@ -81,7 +82,7 @@ export default function AuctionPage() {
   };
   // desktop prints: company name + address lines, title, table, ***** End of Report
   const Head = ({ title }) => (
-    <div className="mb-1 font-serif text-black"><p className="text-xl">{company?.name}</p>{[company?.address1, company?.address2, company?.address3].filter(Boolean).map((x) => <p key={x} className="text-[12px] leading-tight">{x}</p>)}<p className="mt-1 text-base">{title}</p></div>
+    <PrintHeader company={company || {}} size="sm" title={title} className="mb-1 text-black" />
   );
   const End = () => <div className="mt-1 text-center font-bold text-black"><p className="tracking-tighter">********************************************</p><p>End of Report</p></div>;
   const who = (r) => [`${r.customer_title || ''} ${r.customer_name}${r.relation_name ? ` ${r.relation_type || ''} ${r.relation_name}` : ''}`.trim(), r.address].filter(Boolean).join(', ');

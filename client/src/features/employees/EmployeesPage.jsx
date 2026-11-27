@@ -22,7 +22,10 @@ function IdCards({ list, company }) {
     <div className="flex flex-wrap gap-[4mm] text-black">
       {list.map((e) => (
         <div key={e.id} className="w-[86mm] overflow-hidden rounded-[3mm] border border-black" style={{ height: '54mm' }}>
-          <div className="bg-[#18181b] px-3 py-1.5 text-center text-white"><p className="text-[12px] font-bold">{company?.name}</p><p className="text-[8px]">{company?.address1}</p></div>
+          <div className="flex items-center gap-2 bg-[#18181b] px-3 py-1.5 text-white">
+            {company?.logo_path && <img src={company.logo_path} alt="" className="h-8 w-10 shrink-0 rounded-sm bg-white object-contain p-0.5" />}
+            <div className="min-w-0 flex-1 text-center"><p className="text-[12px] font-bold">{company?.name}</p><p className="truncate text-[8px]">{[company?.address1, company?.address2].filter(Boolean).join(', ')}</p></div>
+          </div>
           <div className="flex gap-3 p-2.5">
             <div className="h-[28mm] w-[22mm] overflow-hidden border border-black bg-gray-100">{e.photo && <img src={e.photo} alt="" className="size-full object-cover" />}</div>
             <div className="text-[10px] leading-relaxed">

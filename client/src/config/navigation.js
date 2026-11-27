@@ -2,8 +2,14 @@ import {
   Activity, ChartNoAxesCombined, LayoutDashboard, Users, UserX, Merge, FilePlus2, History, BookOpen, HandCoins, Wallet, ArrowUpCircle, RefreshCcw, Unlock, Printer, Tag,
   Calculator, Landmark, Building2, Gavel, Boxes, ScanLine, BookText, Receipt, NotebookPen, Scale, Coins, Lock, BarChart3, UserCog, CalendarCheck,
   BadgeIndianRupee, Gem, TrendingUp, Layers, ListChecks, Briefcase, Building, Shield, KeyRound, Settings2, MessageSquare, ScrollText,
-  DatabaseBackup, CalendarRange, UserPlus, Pencil, Trash, Files, Banknote, FileBarChart, Wrench, LifeBuoy, Keyboard, Info, CircleDollarSign, BookCheck, Lightbulb, Palette, Rocket,
+  DatabaseBackup, CalendarRange, UserPlus, Pencil, Trash, Files, Banknote, FileBarChart, Wrench, LifeBuoy, Keyboard, Info, CircleDollarSign, BookCheck, Lightbulb, Palette, Rocket, ShieldCheck,
 } from 'lucide-react';
+
+/** Screens whose entries can wait for manager approval (same list as server/src/config/screens.js APPROVAL_SCREENS). */
+export const APPROVAL_SCREENS = ['loan_new', 'loan_release', 'loan_interest', 'loan_part_payment', 'loan_topup', 'loan_renewal',
+  'loan_old', 'loan_edit', 'bank_pledge', 'bank_accounts'];
+/** the Approvals screen opens for managers and for anyone who makes such entries */
+export const APPROVAL_MENU_SCREENS = ['approvals', ...APPROVAL_SCREENS];
 
 /**
  * Top menu bar (MyBook style). Single source of truth for menus + permissions.
@@ -20,6 +26,7 @@ export const MENUS = [
       { label: 'Top-up Loan', hint: 'Extra amount on same loan', path: '/loans/topup', icon: ArrowUpCircle, screen: 'loan_topup' },
       { label: 'Re-loan', hint: 'Release old, new loan in one step', path: '/loans/reloan', icon: RefreshCcw, screen: 'loan_renewal' },
       { label: 'Interest Calculator', hint: 'Interest due on open loans / quote', path: '/loans/calculator', icon: Calculator, screen: 'interest_calculator' },
+      { label: 'Approvals', hint: 'Manager approval: waiting / ready to complete', path: '/approvals', icon: ShieldCheck, screen: APPROVAL_MENU_SCREENS },
       { section: ' ' },
       { label: 'Old Loan Entry', hint: 'Enter an old paper loan', path: '/loans/old', icon: History, screen: 'loan_old' },
       { label: 'Edit Loan Record', hint: 'Correct an open loan', path: '/loans/edit', icon: Pencil, screen: 'loan_edit' },

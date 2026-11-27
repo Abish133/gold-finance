@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useApprovalDraft, fillInterest } from '@/features/approvals/draftEdit';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, IndianRupee } from 'lucide-react';
@@ -7,7 +8,7 @@ import dayjs from 'dayjs';
 import { Button, Field, Input } from '@/components/ui';
 import { useFetch, useLookups } from '@/hooks/useApi';
 import { usePrinter } from '@/features/print/usePrinter';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { amount, date, money, n, round2, today, weight } from '@/lib/format';
 import { useInterestChoice, InterestChoice } from './InterestChoice';
 import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, LtvBar, useLoan, PayDrawer, LoanHead, ItemsSummary, Chip, loanCustomer, fineRate, interestTypeShort } from './desk';
@@ -46,6 +47,16 @@ export default function TopUpPage() {
   let after = n(l?.principal);
   const topupRows = topups.map((t) => { after += n(t.principal_amount); return { ...t, after }; });
 
+  // manager correcting a draft (Approvals → Open in screen): fill the screen from it; Save approves it with the changes
+  const draft = useApprovalDraft('loan_topup');
+  useEffect(() => {
+    if (!c) return;
+    const b = draft.take();
+    if (!b) return;
+    setAmt(n(b.amount) ? String(b.amount) : '');
+    fillInterest(ic, b, { none: true });
+  }, [draft.key, !!c]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const start = () => {
     if (!l || n(amt) <= 0) return toast.error('Enter top-up amount');
     if (ic.error) return toast.error(ic.error);
@@ -60,12 +71,16 @@ export default function TopUpPage() {
       setPayOpen(false);
       toast.success('Top-up given'); qc.invalidateQueries({ queryKey: ['/loans'] }); refresh();
       const last = r.data.loan.transactions.filter((t) => !t.is_void).at(-1); if (last && settings?.PRINT_AFTER_TOPUP !== '0') printTxn(r.data.loan, last);
-    } catch (e) { toast.error(e.message); } finally { setSaving(false); }
+    } catch (e) {
+      if (isQueued(e)) { setPayOpen(false); setSp({}); return; }   // sent for manager approval - clear for the next customer
+      toast.error(e.message);
+    } finally { setSaving(false); }
   };
   useKeys({ f2: start, f5: () => l && setLedger(true), 'ctrl+n': () => setSp({}), escape: () => navigate('/') }, [l, amt, deduct, pay, ic.error]);
 
   return (
     <>
+      {draft.banner}
       <DeskScreen title="Top-up Loan" subtitle="Give an extra amount on the same loan number, within the allowed days"
         tiles={[{ label: 'Top-up within', value: within ? `${within} days` : 'Any time' }, { label: 'Top-up date', value: dayjs().format('DD/MM/YYYY') }, { label: 'Gold · Silver', value: `${rateOf('GOLD') ? amount(fineRate(rateOf('GOLD'))) : '-'} · ${rateOf('SILVER') ? amount(fineRate(rateOf('SILVER'))) : '-'}`, gold: true }]}
         left={<>

@@ -1,5 +1,6 @@
 import { bookStatus } from '@/lib/loanStatus';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useApprovalDraft } from '@/features/approvals/draftEdit';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Save, Undo2, UserCog, Plus, ScanLine, BookOpen, IndianRupee, Percent, StickyNote } from 'lucide-react';
@@ -8,7 +9,7 @@ import clsx from 'clsx';
 import { Button, Drawer, Field, Input, Select } from '@/components/ui';
 import { CustomerPicker } from '@/components/common/CustomerPicker';
 import { useLookups } from '@/hooks/useApi';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { amount, n, round2 } from '@/lib/format';
 import { Panel, ExitButton, useKeys, ItemEntry, ItemsTable, CustomerCard, ItemPhotoPanel, useLoan, computeItem, INTEREST_TYPES, loanCustomer, fineRate, Line, GoldButton, useAutoMode, AutoManualSwitch } from './desk';
 import { PageActions } from '@/components/common/PageActions';
@@ -38,6 +39,20 @@ export default function EditLoanPage() {
   };
   useEffect(reset, [full]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // manager correcting a draft (Approvals → Open in screen): the requested changes on top of the saved record
+  // (kept again whenever the record reloads); Save approves it with the changes
+  const draft = useApprovalDraft('loan_edit');
+  const asked = useRef(null);
+  useEffect(() => { const b = draft.take(); if (b) asked.current = b; }, [draft.key]);
+  useEffect(() => {
+    const b = asked.current;
+    if (!b || !full) return;
+    const { items: its, customer_id: cid, ...rest } = b;
+    setF((x) => ({ ...x, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)) }));
+    if (Array.isArray(its)) setItems(its.map((i, k) => ({ ...i, key: `draft-${k}-${i.item_name}`, metal: i.metal_code || (i.metal_id && i.metal_id === lk?.metals?.find((m) => m.code === 'SILVER')?.id ? 'SILVER' : 'GOLD') })));
+    if (cid && Number(cid) !== l.customer_id) api.get(`/customers/${cid}`).then((r) => setCustomer(r.data)).catch(() => {});
+  }, [full, draft.key, lk]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const [auto, setAuto] = useAutoMode('editLoanFind');
   const [miss, setMiss] = useState(false);
   // quiet = typed (auto) lookup: no toast, and never jumps to the loan already open
@@ -61,7 +76,11 @@ export default function EditLoanPage() {
     try {
       await api.put(`/loans/${l.id}`, { ...f, customer_id: customer?.id, items: items.map(({ key, metal, id, loan_id, ...i }) => i), ...(locked ? { principal: undefined, interest_rate: undefined, loan_date: undefined } : {}) });
       toast.success('All changes saved'); qc.invalidateQueries({ queryKey: ['/loans'] }); refresh();
-    } catch (e) { toast.error(e.message); } finally { setSaving(false); }
+    } catch (e) {
+      // sent for manager approval: the loan is unchanged until the request is completed - show the saved record again
+      if (isQueued(e)) { refresh(); return; }
+      toast.error(e.message);
+    } finally { setSaving(false); }
   };
   useKeys({ f2: save, 'ctrl+s': save, 'ctrl+z': reset, f4: () => l && setChangeCust(true), insert: () => document.querySelector('[data-item-entry] select')?.focus(), escape: () => navigate('/') }, [f, items, customer, l]);
 
@@ -83,6 +102,7 @@ export default function EditLoanPage() {
   return (
     /* fit-screen: on desktop the page fits the window; each column scrolls on its own */
     <div className="desk fit-screen animate-rise flex flex-col gap-2 xl:min-h-0 xl:flex-1">
+      {draft.banner}
       <section className="navy-gradient flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md px-4 py-2 text-white">
         <div className="flex min-w-0 flex-1 items-baseline gap-3">
           <h1 className="text-lg font-bold whitespace-nowrap">Edit Pledged Record</h1>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
-import { Plus, Trash2, Users, Printer, Save, LogOut, Search, ChevronDown, ChevronsUpDown } from 'lucide-react';
+import { Plus, Trash2, Users, Printer, Save, LogOut, Search, ChevronDown, ChevronsUpDown, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import clsx from 'clsx';
 import { Button, Checkbox, ConfirmDrawer, Input, Select } from '@/components/ui';
@@ -16,6 +16,10 @@ const ACTIONS = ['view', 'add', 'edit', 'delete', 'print', 'export'];
 const allOn = () => Object.fromEntries(ACTIONS.map((a) => [a, true]));
 // permissions inside a screen, listed under that screen in the tree
 const SUB_SCREENS = { dashboard: ['dashboard_figures'] };
+// role_permissions rows -> { screen: { view, add, ..., approval } } (approval = needs manager approval, on by default)
+const fromRows = (rows) => Object.fromEntries(rows.map((p) => [p.screen_key, {
+  ...Object.fromEntries(ACTIONS.map((a) => [a, !!p[`can_${a}`]])), approval: p.needs_approval == null ? true : !!p.needs_approval,
+}]));
 
 /** Roles & Permissions (desktop): roles on the left, the menu tree with tick boxes on the right. */
 export default function RolesPage() {
@@ -48,8 +52,10 @@ export default function RolesPage() {
   useEffect(() => {
     if (isNew) return;
     if (sel?.is_system) { setPerm(Object.fromEntries(screens.map((s) => [s.key, allOn()]))); return; }
-    if (existing) setPerm(Object.fromEntries(existing.map((p) => [p.screen_key, Object.fromEntries(ACTIONS.map((a) => [a, !!p[`can_${a}`]]))])));
+    if (existing) setPerm(fromRows(existing));
   }, [existing, sel?.id, screens, isNew]); // eslint-disable-line react-hooks/exhaustive-deps
+  // screens whose entries can wait for a manager: "Needs approval" chip (on unless switched off)
+  const approvalKeys = useMemo(() => new Set(screens.filter((s) => s.approval).map((s) => s.key)), [screens]);
 
   // the tree follows the menu bar: menu -> its screens (sub-menus flattened); screens not in a menu go under "Other"
   const tree = useMemo(() => {
@@ -76,7 +82,9 @@ export default function RolesPage() {
   const ticked = (key) => !!perm[key]?.view;
   const count = tree.reduce((t, g) => t + g.items.filter((i) => ticked(i.key)).length, 0);
   const ro = !!sel?.is_system && !isNew;
-  const setScreen = (key, v) => setPerm((p) => ({ ...p, [key]: v ? allOn() : Object.fromEntries(ACTIONS.map((a) => [a, false])) }));
+  // a newly ticked screen needs manager approval until it is switched off
+  const setScreen = (key, v) => setPerm((p) => ({ ...p, [key]: v ? { ...allOn(), approval: p[key]?.approval ?? true } : Object.fromEntries(ACTIONS.map((a) => [a, false])) }));
+  const setApproval = (key, v) => setPerm((p) => ({ ...p, [key]: { ...(p[key] || {}), approval: v } }));
   const setAction = (key, a, v) => setPerm((p) => {
     const cur = { ...(p[key] || {}), [a]: v };
     if (a !== 'view' && v) cur.view = true;
@@ -91,7 +99,7 @@ export default function RolesPage() {
     const r = list.find((x) => String(x.id) === String(id));
     if (r?.is_system) { tickAll(true); return; }
     const p = (await api.get(`/admin/roles/${id}/permissions`)).data;
-    setPerm(Object.fromEntries(p.map((x) => [x.screen_key, Object.fromEntries(ACTIONS.map((a) => [a, !!x[`can_${a}`]]))])));
+    setPerm(fromRows(p));
     toast.success(`Permissions copied from ${r?.name} - press Save (F2)`);
   };
 
@@ -103,7 +111,7 @@ export default function RolesPage() {
       let id = sel?.id;
       if (isNew) id = (await api.post('/admin/roles', { ...info, name: info.name.trim() })).data.id;
       else await api.put(`/admin/roles/${id}`, { ...info, name: info.name.trim() });
-      await api.put(`/admin/roles/${id}/permissions`, { permissions: Object.entries(perm).filter(([, v]) => v.view).map(([k, v]) => ({ screen_key: k, ...Object.fromEntries(ACTIONS.map((a) => [`can_${a}`, !!v[a]])) })) });
+      await api.put(`/admin/roles/${id}/permissions`, { permissions: Object.entries(perm).filter(([, v]) => v.view).map(([k, v]) => ({ screen_key: k, ...Object.fromEntries(ACTIONS.map((a) => [`can_${a}`, !!v[a]])), needs_approval: v.approval !== false })) });
       toast.success('Role saved. Users get the new menus on their next screen.');
       setIsNew(false); setSelId(id);
       qc.invalidateQueries({ queryKey: ['/admin/roles'] }); qc.invalidateQueries({ queryKey: [`/admin/roles/${id}/permissions`] });
@@ -114,7 +122,8 @@ export default function RolesPage() {
   };
   const newRole = () => { setIsNew(true); setInfo({ name: '', description: '', is_active: 1, all_branches: 0 }); setPerm({}); setCopyFrom(''); };
   const print = () => printTable({ title: `Role permissions · ${info.name}`, company, columns: [{ key: 'menu', label: 'Menu' }, { key: 'screen', label: 'Screen' }, { key: 'allowed', label: 'Allowed' }],
-    rows: tree.flatMap((g) => g.items.map((i) => ({ menu: g.name, screen: i.label, allowed: ticked(i.key) ? ACTIONS.filter((a) => perm[i.key]?.[a]).join(', ') : '-' }))) });
+    rows: tree.flatMap((g) => g.items.map((i) => ({ menu: g.name, screen: i.label,
+      allowed: ticked(i.key) ? `${ACTIONS.filter((a) => perm[i.key]?.[a]).join(', ')}${approvalKeys.has(i.key) && !ro ? (perm[i.key]?.approval !== false ? ' · needs approval' : ' · no approval') : ''}` : '-' }))) });
   useKeys({ f2: save, 'ctrl+n': newRole, f6: () => navigate('/settings/users'), f9: print, escape: () => navigate('/') }, [perm, info, sel, isNew]);
 
   const roleUsers = Array.isArray(users) ? users : users?.data || [];
@@ -197,7 +206,20 @@ export default function RolesPage() {
                               <button key={a} type="button" disabled={ro} onClick={() => setAction(i.key, a, !yes)} title={`${yes ? 'Can' : 'Cannot'} ${a}`}
                                 className={clsx('rounded-sm border px-1.5 py-px text-[10px] font-semibold capitalize transition disabled:cursor-default', yes ? 'border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'border-ink-200 text-ink-400 line-through decoration-ink-300 hover:bg-ink-50 dark:border-ink-700')}>{a}</button>
                             );
-                          })}</div>
+                          })}
+                          {/* manager approval: entries on this screen wait as a draft until a manager approves */}
+                          {approvalKeys.has(i.key) && (() => {
+                            const on = ro ? false : perm[i.key]?.approval !== false;
+                            return (
+                              <button type="button" disabled={ro} onClick={() => setApproval(i.key, !on)}
+                                title={ro ? 'Super Admin never needs approval' : on ? 'Entries wait for a manager to approve (Approvals screen) - click to switch off' : 'Entries save straight away - click to need manager approval'}
+                                className={clsx('ml-1 flex items-center gap-1 rounded-sm border px-1.5 py-px text-[10px] font-bold transition disabled:cursor-default',
+                                  on ? 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200' : 'border-ink-200 text-ink-500 hover:bg-ink-50 dark:border-ink-700')}>
+                                <ShieldCheck className="size-3" />{on ? 'Needs approval' : 'No approval'}
+                              </button>
+                            );
+                          })()}
+                          </div>
                         )}
                       </div>
                     ))}

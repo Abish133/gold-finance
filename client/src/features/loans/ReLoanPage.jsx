@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useApprovalDraft, fillInterest } from '@/features/approvals/draftEdit';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, IndianRupee, Layers, Percent, TrendingUp, Receipt, BadgePercent } from 'lucide-react';
@@ -7,7 +8,7 @@ import dayjs from 'dayjs';
 import { Button, Field, Input, Select } from '@/components/ui';
 import { useFetch, useLookups } from '@/hooks/useApi';
 import { usePrinter } from '@/features/print/usePrinter';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { amount, date, money, n, round2, today, weight } from '@/lib/format';
 import { useInterestChoice, InterestChoice, oldInterest } from './InterestChoice';
 import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, ItemEntry, LtvBar, useLoan, useApproval, PayDrawer, LoanHead, Chip, loanCustomer, INTEREST_TYPES, fineRate, valueOf , SchemeCounting, yearlyRate, countingScheme } from './desk';
@@ -67,6 +68,21 @@ export default function ReLoanPage() {
   const payToCustomer = round2(np - oldTotal + n(f.discount) - n(f.doc_charges) - adv);
   const rateOf = (code) => lk?.rates.find((r) => r.metal_id === lk.metals.find((m) => m.code === code)?.id);
   const otherOpen = (others.data || []).filter((x) => x.id !== l?.id);
+  // manager correcting a draft (Approvals → Open in screen): fill the screen from it; Save approves it with the changes
+  const draft = useApprovalDraft('loan_renewal');
+  useEffect(() => {
+    if (!c || !lk) return;
+    const b = draft.take();
+    if (!b) return;
+    set({ new_principal: String(b.new_principal ?? n(l.current_principal)), scheme_id: b.scheme_id ? String(b.scheme_id) : '', interest_rate: String(b.interest_rate ?? ''),
+      interest_type: b.interest_type || l.interest_type || 'COMPOUND', doc_charges: String(b.doc_charges ?? 0), discount: n(b.discount) ? String(b.discount) : '' });
+    const silverId = lk.metals.find((m) => m.code === 'SILVER')?.id;
+    setExtra((b.add_items || []).map((it, k) => ({ ...it, key: `draft-${k}-${it.item_name}`, metal: it.metal_code === 'SILVER' || (it.metal_id && it.metal_id === silverId) ? 'SILVER' : 'GOLD' })));
+    if (b.item_photo) setPhoto(b.item_photo);
+    fillInterest(icOld, b, { rateKey: 'old_interest_rate', unitKey: 'old_interest_rate_unit' });
+    icAdv.set(n(b.advance_interest) > 0 ? { mode: 'AMOUNT', amount: String(b.advance_interest) } : { mode: 'NONE' });
+  }, [draft.key, !!c, lk]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const start = () => {
     if (!l || np <= 0) return toast.error('Enter new loan amount');
     if (icOld.error || icAdv.error) return toast.error(icOld.error || icAdv.error);
@@ -86,12 +102,16 @@ export default function ReLoanPage() {
       qc.invalidateQueries({ queryKey: ['/loans'] });
       if (settings?.PRINT_AFTER_LOAN !== '0') printLoan(r.data);
       setSp({ loan: r.data.loan.id });
-    } catch (e) { if (e.message !== 'Approval cancelled') toast.error(e.message); } finally { setSaving(false); }
+    } catch (e) {
+      if (isQueued(e)) { setPayOpen(false); setSp({}); return; }   // sent for manager approval - clear for the next customer
+      if (e.message !== 'Approval cancelled') toast.error(e.message);
+    } finally { setSaving(false); }
   };
   useKeys({ f2: start, f5: () => l && setLedger(true), f6: () => icAdv.set({ mode: icAdv.mode === 'NONE' ? 'AUTO' : 'NONE' }), 'ctrl+n': () => setSp({}), escape: () => navigate('/') }, [l, f, extra, photo, payToCustomer, icAdv.mode, icOld.error, icAdv.error]);
 
   return (
     <>
+      {draft.banner}
       <DeskScreen title="Re-loan" subtitle="Release the old loan and make a new loan in one step"
         tiles={[{ label: 'New loan no', value: next.data?.bill_no }, { label: 'Bill book', value: next.data?.bill_book_next || '-' }, { label: 'Billing date', value: dayjs().format('DD/MM/YYYY') },
           { label: 'Gold · Silver', value: `${rateOf('GOLD') ? amount(fineRate(rateOf('GOLD'))) : '-'} · ${rateOf('SILVER') ? amount(fineRate(rateOf('SILVER'))) : '-'}`, gold: true }]}

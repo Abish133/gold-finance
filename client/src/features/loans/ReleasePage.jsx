@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useApprovalDraft, fillInterest } from '@/features/approvals/draftEdit';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Plus, FileText, Printer, ScanLine } from 'lucide-react';
@@ -8,7 +9,7 @@ import { Button, Checkbox, Field, Input, Badge } from '@/components/ui';
 import { useFetch, useLookups } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
 import { usePrinter } from '@/features/print/usePrinter';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { amount, date, money, n, round2, today, weight } from '@/lib/format';
 import { whatsappAfterSave } from '@/lib/whatsapp';
 import { DeskScreen, Panel, Line, BigTotal, GoldButton, ExitButton, useKeys, LoanFinder, CustomerCard, CustomerLedgerDrawer, ItemPhotoPanel, PaymentsGrid, useLoan, useApproval, PayDrawer, LoanHead, ItemsSummary, Chip, loanCustomer, fineRate, interestTypeShort } from './desk';
@@ -63,6 +64,25 @@ export default function ReleasePage() {
   const silverR = rateOf('SILVER');
   const otherOpen = (others.data || []).filter((x) => x.id !== l?.id);
 
+  // manager correcting a draft (Approvals → Open in screen): the draft's date first, then everything else once the loan is worked out for it
+  const draft = useApprovalDraft('loan_release');
+  const pend = useRef(null);
+  useEffect(() => {
+    const b = draft.take();
+    if (!b) return;
+    pend.current = b;
+    if (b.date && String(b.date).slice(0, 10) !== d) setD(String(b.date).slice(0, 10));
+  }, [draft.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const b = pend.current;
+    if (!b || !c || (b.date && String(b.date).slice(0, 10) !== d)) return;
+    pend.current = null;
+    setV({ ticket_charge: n(b.ticket_charge) ? String(b.ticket_charge) : '', post_charge: n(b.post_charge) ? String(b.post_charge) : '', discount: n(b.discount) ? String(b.discount) : '', remarks: b.remarks || '', unable: !!b.unable_to_release });
+    setPen(b.penal_amount != null && b.penal_amount !== '' ? { mode: n(b.penal_amount) ? 'AMOUNT' : 'NONE', amount: String(b.penal_amount) } : { mode: 'AUTO', amount: '' });
+    setOther(b.released_by_other && typeof b.released_by_other === 'object' ? { ...b.released_by_other, enabled: true } : { enabled: false });
+    fillInterest(ic, b);
+  }, [c, d]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const start = () => {
     if (!open) return;
     if (ic.error) return toast.error(ic.error);
@@ -88,13 +108,17 @@ export default function ReleasePage() {
       refresh();
       if (last && settings?.PRINT_AFTER_RELEASE !== '0') printTxn(r.data.loan, last);
       whatsappAfterSave(settings, 'RELEASE', r.data.loan, last);
-    } catch (e) { if (e.message !== 'Approval cancelled') toast.error(e.message); } finally { setSaving(false); }
+    } catch (e) {
+      if (isQueued(e)) { setPay(false); setSp({}); return; }   // sent for manager approval - clear for the next customer
+      if (e.message !== 'Approval cancelled') toast.error(e.message);
+    } finally { setSaving(false); }
   };
   const clear = () => setSp({});
   useKeys({ f2: start, f5: () => l && setLedger(true), f7: () => l && setDetails(true), 'ctrl+n': clear, f3: () => document.querySelector('[data-finder]')?.focus(), escape: () => navigate('/') }, [l, total, v, other, d, ic.mode, ic.error, ic.interest]);
 
   return (
     <>
+      {draft.banner}
       <DeskScreen
         title="Loan Release" subtitle="Settle a loan and give the items back"
         tiles={[{ label: 'Release no', value: String(l?.release_no || next.data?.release_no || '').padStart(5, '0') }, { label: 'Release date', value: dayjs(d).format('DD/MM/YYYY') }, { label: 'Gold · Silver', value: `${goldR ? amount(fineRate(goldR)) : '-'} · ${silverR ? amount(fineRate(silverR)) : '-'}`, gold: true }]}

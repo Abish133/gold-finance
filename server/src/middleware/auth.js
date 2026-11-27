@@ -46,6 +46,7 @@ export const loadAuthUser = async (userId) => {
       perms[p.screen_key] = {
         view: !!p.can_view, add: !!p.can_add, edit: !!p.can_edit,
         delete: !!p.can_delete, print: !!p.can_print, export: !!p.can_export,
+        approval: p.needs_approval == null ? true : !!p.needs_approval,   // entries wait for manager approval
       };
     }
   }
@@ -80,6 +81,9 @@ export const authenticate = async (req, _res, next) => {
 
 export const can = (user, screen, action = 'view') =>
   user.is_super_admin || !!user.permissions?.[screen]?.[action];
+
+/** Entries on this screen wait as a draft for a manager (Roles & Permissions -> Needs approval). Never for the Super Admin. */
+export const needsApproval = (user, screen) => !user.is_super_admin && (user.permissions?.[screen]?.approval ?? true);
 
 /** Route guard: permit('loan_new', 'add') */
 export const permit = (screen, action = 'view') => (req, _res, next) => {

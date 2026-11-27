@@ -16,11 +16,15 @@ function Copy({ data, label }) {
   return (
     <div className="border border-ink-300 text-black">
       <div className="flex items-start justify-between border-b-2 border-[#b8892b] px-5 py-3">
-        <div>
-          <p className="text-2xl font-extrabold text-[#0f1e3c]">{company.name}</p>
-          <p className="text-[12px]">{[company.address1, company.address2, company.address3].filter(Boolean).join(', ')}</p>
-          {company.licence_no && <p className="text-[12px] font-bold">Licence No: {company.licence_no}</p>}
-          {(company.mobile || company.phone) && <p className="mt-2 text-[12px]">Ph: {[company.mobile, company.phone].filter(Boolean).join(', ')}</p>}
+        <div className="flex items-center gap-3">
+          {/* the shop's logo beside the name, like every print */}
+          {company.logo_path && <img src={company.logo_path} alt="" className="max-h-16 w-20 shrink-0 object-contain" />}
+          <div>
+            <p className="text-2xl font-extrabold text-[#0f1e3c]">{company.name}</p>
+            <p className="text-[12px]">{[company.address1, company.address2, company.address3].filter(Boolean).join(', ')}</p>
+            {company.licence_no && <p className="text-[12px] font-bold">Licence No: {company.licence_no}</p>}
+            {(company.mobile || company.phone) && <p className="mt-2 text-[12px]">Ph: {[company.mobile, company.phone].filter(Boolean).join(', ')}</p>}
+          </div>
         </div>
         <div className="text-right">
           <p className="inline-block rounded bg-[#0f1e3c] px-8 py-1 text-[13px] font-bold tracking-wide text-white">PAWN TICKET</p>

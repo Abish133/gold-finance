@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { query, queryOne } from '#config/db.js';
 import { permit } from '#middleware/auth.js';
 import { requireBranch, assertBranch } from '#middleware/branch.js';
+import { approvalGate } from '#middleware/approval.js';
 import { ApiError } from './ApiError.js';
 import { parseListQuery, paged } from './pagination.js';
 import { audit } from '#services/audit.service.js';
@@ -24,8 +25,10 @@ export const createCrudRouter = (cfg) => {
   const {
     table, screen, fields, alias = 't', select, searchable = [], sortable = {}, filters = {},
     branchScoped = false, sharedBranch = false, required = [], booleans = [], json = [],
-    defaultSort, defaultOrder = 'asc', beforeSave, afterSave, extend,
+    defaultSort, defaultOrder = 'asc', beforeSave, afterSave, extend, approval = false,
   } = cfg;
+  // approval: true = add / edit / delete wait for a manager when the role "Needs approval" on this screen
+  const gate = approval ? [approvalGate(screen)] : [];
   const base = select || `SELECT ${alias}.* FROM ${table} ${alias}`;
   const router = Router();
 
@@ -89,7 +92,7 @@ export const createCrudRouter = (cfg) => {
 
   const writeGuards = branchScoped && !sharedBranch ? [requireBranch] : [];
 
-  router.post('/', permit(screen, 'add'), ...writeGuards, async (req, res) => {
+  router.post('/', permit(screen, 'add'), ...writeGuards, ...gate, async (req, res) => {
     let data = clean(req.body);
     for (const r of required) if (data[r] == null) throw ApiError.badRequest(`${r.replace(/_/g, ' ')} is required`);
     if (branchScoped && !sharedBranch) data.branch_id = req.branchId;
@@ -102,7 +105,7 @@ export const createCrudRouter = (cfg) => {
     res.status(201).json({ data: row });
   });
 
-  router.put('/:id', permit(screen, 'edit'), async (req, res) => {
+  router.put('/:id', permit(screen, 'edit'), ...gate, async (req, res) => {
     const existing = await getOne(req, req.params.id);
     if (!existing) throw ApiError.notFound();
     if (branchScoped && existing.branch_id) assertBranch(req, existing.branch_id);
@@ -119,7 +122,7 @@ export const createCrudRouter = (cfg) => {
     res.json({ data: row });
   });
 
-  router.delete('/:id', permit(screen, 'delete'), async (req, res) => {
+  router.delete('/:id', permit(screen, 'delete'), ...gate, async (req, res) => {
     const existing = await getOne(req, req.params.id);
     if (!existing) throw ApiError.notFound();
     await query(`DELETE FROM ${table} WHERE id = :id`, { id: existing.id });

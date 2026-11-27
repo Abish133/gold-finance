@@ -11,7 +11,7 @@ import { PaymentSplit } from '@/components/common/PaymentSplit';
 import { useFetch, useLookups } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
 import { usePrinter } from '@/features/print/usePrinter';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { money, date, grams, n, round2, today } from '@/lib/format';
 import { EditLoanDrawer } from './EditLoanDrawer';
 import { Panel, useAutoMode, AutoManualSwitch, useApproval } from './desk';
@@ -130,7 +130,8 @@ function ActionForm({ full, kind, onDone }) {
       toast.success(kind === 'RENEW' ? `Renewed as loan #${r.data.loan.bill_no}` : 'Saved');
       onDone(r.data, kind);
     },
-    onError: (e) => { if (e.message !== 'Approval cancelled') toast.error(e.message); },
+    // sent for manager approval: the header message says so; nothing is saved until it is completed in Approvals
+    onError: (e) => { if (isQueued(e)) return; if (e.message !== 'Approval cancelled') toast.error(e.message); },
   });
 
   const label = { INTEREST: 'Receive interest', PART: 'Receive part payment', TOPUP: 'Pay top-up', RELEASE: 'Release loan', RENEW: 'Renew loan' }[kind];

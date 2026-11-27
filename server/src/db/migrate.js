@@ -44,6 +44,8 @@ const COLUMNS = [
   ['loan_transactions', 'interest_rate_used', 'DECIMAL(12,3) NULL AFTER interest_days'],
   // unit of the typed rate: PM % a month (default) · PA % a year · PD % a day · RD ₹ a day · RM ₹ a month
   ['loan_transactions', 'interest_rate_unit', 'VARCHAR(4) NULL AFTER interest_rate_used'],
+  // manager approval: this role's entries on the screen wait as a draft until approved (1 = needs approval)
+  ['role_permissions', 'needs_approval', 'TINYINT(1) NOT NULL DEFAULT 1'],
 ];
 
 const TABLES = `
@@ -63,6 +65,32 @@ CREATE TABLE IF NOT EXISTS customer_links (
   last_viewed_at DATETIME NULL,
   created_by INT, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX ix_cl_customer (customer_id)
+) ENGINE=InnoDB;
+CREATE TABLE IF NOT EXISTS approval_requests (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  branch_id INT NULL,
+  screen_key VARCHAR(60) NOT NULL,
+  method VARCHAR(8) NOT NULL,
+  path VARCHAR(200) NOT NULL,
+  entity_id INT NULL,
+  title VARCHAR(250) NOT NULL,
+  amount DECIMAL(14,2) NULL,
+  body JSON NOT NULL,
+  original_body JSON NOT NULL,
+  body_hash CHAR(40) NOT NULL,
+  status ENUM('PENDING','APPROVED','REJECTED','PROCESSING','COMPLETED','CANCELLED') NOT NULL DEFAULT 'PENDING',
+  edited TINYINT(1) NOT NULL DEFAULT 0,
+  requested_by INT NOT NULL,
+  requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  decided_by INT NULL,
+  decided_at DATETIME NULL,
+  decision_note VARCHAR(300) NULL,
+  completed_by INT NULL,
+  completed_at DATETIME NULL,
+  result JSON NULL,
+  last_error VARCHAR(500) NULL,
+  INDEX ix_ar_status (branch_id, status),
+  INDEX ix_ar_user (requested_by, status)
 ) ENGINE=InnoDB;
 CREATE TABLE IF NOT EXISTS export_logs (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -114,6 +142,14 @@ const run = async () => {
   if (!v5.c) {
     await conn.query("INSERT IGNORE INTO role_permissions (role_id, screen_key, can_view) SELECT role_id, 'dashboard_figures', 1 FROM role_permissions WHERE screen_key = 'dashboard' AND can_view = 1");
     await conn.query("INSERT IGNORE INTO schema_migrations (version, description) VALUES (5, 'Dashboard figures permission')");
+  }
+  // manager approval: once only - Branch Manager roles approve (new permission) and their own entries need no approval
+  const [[v6]] = await conn.query('SELECT COUNT(*) c FROM schema_migrations WHERE version = 6');
+  if (!v6.c) {
+    await conn.query("UPDATE role_permissions p JOIN roles r ON r.id = p.role_id SET p.needs_approval = 0 WHERE r.name = 'Branch Manager'");
+    await conn.query(`INSERT IGNORE INTO role_permissions (role_id, screen_key, can_view, can_add, can_edit, needs_approval)
+      SELECT id, 'approvals', 1, 1, 1, 0 FROM roles WHERE name = 'Branch Manager' AND is_system = 0`);
+    await conn.query("INSERT IGNORE INTO schema_migrations (version, description) VALUES (6, 'Manager approval for loan and bank entries')");
   }
   await conn.end();
   console.log(`✔ Database "${env.db.database}" is up to date`);

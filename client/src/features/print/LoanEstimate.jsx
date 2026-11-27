@@ -1,18 +1,9 @@
 import { money, amount, weight, date, n } from '@/lib/format';
+import { PrintHeader } from './PrintHeader';
 
-const companyLine = (c = {}) => [c.address1, c.address2, c.address3].filter(Boolean).join(', ');
-
-/** Shop header used by the A4 sheets below. */
-export function SheetHead({ company = {}, title, subtitle }) {
-  return (
-    <div className="mb-3 border-b-2 border-black pb-2 text-center">
-      <p className="text-lg font-extrabold">{company.name}</p>
-      <p className="text-[11px]">{companyLine(company)}</p>
-      {(company.licence_no || company.mobile || company.phone) && <p className="text-[11px]">{[company.licence_no && `Licence No: ${company.licence_no}`, (company.mobile || company.phone) && `Ph: ${[company.mobile, company.phone].filter(Boolean).join(', ')}`].filter(Boolean).join(' · ')}</p>}
-      <p className="mt-1 text-[13px] font-bold uppercase">{title}</p>
-      {subtitle && <p className="text-[11px]">{subtitle}</p>}
-    </div>
-  );
+/** Shop letterhead (logo, name, licence, address, mobile) + the sheet's title - used by the A4 sheets below. */
+export function SheetHead({ company = {}, title, subtitle, size = 'md' }) {
+  return <PrintHeader company={company} size={size} title={title} subtitle={subtitle} className="mb-3" />;
 }
 
 /** Loan estimate / quotation given to the customer before the loan is saved. */
@@ -96,11 +87,10 @@ export function FormD({ company, loans, from, to }) {
   const cols = ['Sl', 'Pawn ticket no', 'Date of loan', 'Name & address of pawner', 'Description of articles', 'Weight (g)', 'Value (Rs)', 'Loan (Rs)', 'Rate of interest', 'Date of redemption', 'Amount repaid', 'Remarks'];
   return (
     <div className="text-[9.5px] text-black">
+      <PrintHeader company={company || {}} size="sm" className="mb-1" />
       <div className="mb-2 text-center">
         <p className="text-[12px] font-bold">FORM D</p>
         <p>[See Rule 9 of the Tamil Nadu Pawnbrokers Rules]</p>
-        <p className="text-[12px] font-bold">{company?.name}</p>
-        <p>{companyLine(company)} {company?.licence_no ? `· Licence No ${company.licence_no}` : ''}</p>
         <p className="font-semibold">Register of pledges from {date(from)} to {date(to)}</p>
       </div>
       <table className="w-full border-collapse">

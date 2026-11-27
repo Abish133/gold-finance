@@ -6,7 +6,7 @@ import { Button, ConfirmDrawer, DataTable, Drawer, Field, Input, KeyValue, PageH
 import { useList, useFetch, useLookups } from '@/hooks/useApi';
 import { useTableState } from '@/hooks/useUtils';
 import { useAuth } from '@/context/AuthContext';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { money, today, grams, n, date } from '@/lib/format';
 
 function NewPledgeDrawer({ open, onClose }) {
@@ -19,7 +19,7 @@ function NewPledgeDrawer({ open, onClose }) {
   const save = useMutation({
     mutationFn: () => api.post('/bank/pledges', { ...f, loan_ids: sel }),
     onSuccess: () => { toast.success('Bank pledge saved'); qc.invalidateQueries({ queryKey: ['/bank/pledges'] }); onClose(); setSel([]); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => { if (isQueued(e)) { onClose(); setSel([]); return; } toast.error(e.message); },   // sent for manager approval
   });
   const banks = (lk?.banks || []).filter((b) => b.used_for !== 'OPERATING').map((b) => ({ value: b.id, label: `${b.bank_name} ${b.account_no || ''}` }));
   return (

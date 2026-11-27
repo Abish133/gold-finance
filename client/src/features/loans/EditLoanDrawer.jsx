@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button, Drawer, Field, ImageCapture, Input, Textarea } from '@/components/ui';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { n } from '@/lib/format';
 
 /** Edit Pledged Record: jewels, photo, remarks, due date; amount/rate only before any receipt. */
@@ -26,7 +26,7 @@ export function EditLoanDrawer({ open, onClose, full, onSaved }) {
       ...(finLocked ? { principal: undefined, interest_rate: undefined } : {}),
     }),
     onSuccess: () => { toast.success('Loan updated'); onSaved(); onClose(); },
-    onError: (e) => toast.error(e.message),
+    onError: (e) => { if (isQueued(e)) { onClose(); return; } toast.error(e.message); },   // sent for manager approval
   });
 
   return (

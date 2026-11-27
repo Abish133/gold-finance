@@ -3,7 +3,7 @@ export const LABELS = {
   ta: {
     branch: 'கிளை', phone: 'போன்', customerNo: 'கஸ்டமர் எண்', date: 'தேதி', name: 'பெயர்', loanNo: 'கடன் எண்', address: 'முகவரி',
     scheme: 'கடன் திட்டம்', dueDate: 'காலக்கெடு', amount: 'கடன் தொகை', interest: 'வட்டி', goldQuality: 'தங்கத்தின் தரம்', rateTenure: 'வட்டி / காலக்கெடு',
-    perGram: (p) => `${p} தங்கத்திற்கும் கிராம் 1க்கு`, upto: (m) => `${m} மாதம் வரை`, above: (m) => `${m} மாதத்திற்கு மேல்`,
+    perGram: (p) => `${p} தங்கத்திற்கும் கிராம் 1க்கு`, upto: (m) => `${m} மாதம் வரை`, above: (m) => `${m} மாதத்திற்கு மேல்`, allMonths: 'எல்லா மாதங்களுக்கும்',
     ltvRow: (l) => `தினசரி விலையில் ${l}% வரை கடன்`,
     item: 'நகை விவரம்', gross: 'மொத்த எடை', net: 'நிகர எடை', stone: 'கல் எடை', pcs: 'எண்ணிக்கை', amtPerGram: 'ஒரு கிராமிற்கு தொகை', loanAmt: 'கடன் தொகை',
     sanction: (d) => `தாங்கள் ${d} தேதியில் நகைக்கடன் வைப்பதற்காக சமர்ப்பித்த கடன் விண்ணப்பத்தை தாங்கள் பரிசீலித்து அதன்படி கடன் விண்ணப்பத்தில் குறிப்பிட்டுள்ள வட்டி, அபராத வட்டி இதர கட்டணங்கள் அனைத்தும் சேர்ந்து சட்டப்படியும் விதிமுறையின் படியும் நீங்கள் கேட்டுக் கொண்ட கடன் தொகை அனுமதிக்கப்படுகிறது.`,
@@ -19,7 +19,7 @@ export const LABELS = {
   en: {
     branch: 'Branch', phone: 'Phone', customerNo: 'Customer No', date: 'Date', name: 'Name', loanNo: 'Loan No', address: 'Address',
     scheme: 'Loan Scheme', dueDate: 'Due Date', amount: 'Loan Amount', interest: 'Interest', goldQuality: 'Gold Quality', rateTenure: 'Interest / Tenure',
-    perGram: (p) => `Per gram of ${p} gold`, upto: (m) => `Up to ${m} months`, above: (m) => `Above ${m} months`,
+    perGram: (p) => `Per gram of ${p} gold`, upto: (m) => `Up to ${m} months`, above: (m) => `Above ${m} months`, allMonths: 'All months',
     ltvRow: (l) => `Loan up to ${l}% of daily rate`,
     item: 'Jewel', gross: 'Gross Wt', net: 'Net Wt', stone: 'Stone Wt', pcs: 'Pcs', amtPerGram: 'Amount / gram', loanAmt: 'Loan Amount',
     sanction: (d) => `Your gold loan application dated ${d} has been examined and the loan amount requested is sanctioned subject to the interest, penal interest and other charges mentioned in the application, as per law and the rules.`,

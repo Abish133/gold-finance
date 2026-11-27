@@ -4,8 +4,11 @@ import clsx from 'clsx';
 import { motion } from 'framer-motion';
 import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
-import { Bell, LogOut, Moon, Search, Sun, Building2, Phone, KeyRound, Layers, ChevronDown, ChevronRight, Power, Keyboard, Info, Maximize, Minimize, Menu as MenuIcon, X, CalendarDays, Coins } from 'lucide-react';
-import { MENUS, HOTKEYS, allowed } from '@/config/navigation';
+import { Bell, LogOut, Moon, Search, Sun, Building2, Phone, KeyRound, Layers, ChevronDown, ChevronRight, Power, Keyboard, Info, Maximize, Minimize, Menu as MenuIcon, X, CalendarDays, Coins, ShieldCheck } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { MENUS, HOTKEYS, allowed, APPROVAL_MENU_SCREENS } from '@/config/navigation';
+import { APPROVAL_EVENT } from '@/lib/api';
 import { useAuth } from '@/context/AuthContext';
 import { useFetch, useAction, useCompany } from '@/hooks/useApi';
 import { useHotkey } from '@/hooks/useUtils';
@@ -360,6 +363,43 @@ const HeaderStat = ({ icon, label, value, onClick, accent, title }) => (
 
 const Sep = () => <span aria-hidden className="h-4 w-px shrink-0 bg-ink-200 dark:bg-ink-700" />;
 
+/**
+ * Manager approval: the shield in the header.
+ * Count = drafts waiting for me to approve (manager) + my approved entries waiting for me to complete.
+ * Also shows the "sent for approval" message whatever screen the entry came from.
+ */
+function ApprovalsButton() {
+  const { can } = useAuth();
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const show = allowed(can, APPROVAL_MENU_SCREENS);
+  const { data: c } = useFetch(show ? '/approvals/count' : null, undefined, { refetchInterval: 30_000 });
+  useEffect(() => {
+    const on = (e) => {
+      if (e.detail?.managerEdit) {
+        // manager corrected a draft in its own screen: back to the list
+        toast.success(e.detail.message, { description: 'The counter can complete it now - it will be saved exactly as you left it.', duration: 7000 });
+        navigate('/approvals');
+      } else toast.success(e.detail?.message || 'Sent for manager approval', {
+        description: 'Nothing is saved yet. When a manager approves it, complete it from Approvals.', duration: 9000,
+        action: { label: 'Open Approvals', onClick: () => navigate('/approvals') },
+      });
+      qc.invalidateQueries({ queryKey: ['/approvals/count'] }); qc.invalidateQueries({ queryKey: ['/approvals'] });
+    };
+    window.addEventListener(APPROVAL_EVENT, on);
+    return () => window.removeEventListener(APPROVAL_EVENT, on);
+  }, [navigate, qc]);
+  if (!show) return null;
+  const count = (c?.waiting || 0) + (c?.ready || 0);
+  const title = [c?.waiting ? `${c.waiting} waiting for your approval` : '', c?.ready ? `${c.ready} approved - ready for you to complete` : '', c?.myPending ? `${c.myPending} of yours waiting for a manager` : ''].filter(Boolean).join('\n') || 'Approvals';
+  return (
+    <Button variant="ghost" size="icon" onClick={() => navigate('/approvals')} className="relative size-8 rounded-md hover:bg-white dark:hover:bg-ink-900" aria-label="Approvals" title={title}>
+      <ShieldCheck className="size-4" />
+      {count > 0 && <span className={clsx('absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[9px] font-bold text-white ring-2 ring-ink-100 dark:ring-ink-800', c?.waiting ? 'bg-amber-600' : 'bg-emerald-600')}>{count}</span>}
+    </Button>
+  );
+}
+
 function HeaderStrip({ onSearch, onProfile, onAlerts, alertCount, dark, setDark }) {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -416,6 +456,7 @@ function HeaderStrip({ onSearch, onProfile, onAlerts, alertCount, dark, setDark 
       <div className="flex shrink-0 items-center gap-0.5 rounded-md bg-ink-100/70 p-0.5 dark:bg-ink-800/60">
         <span className="hidden sm:block"><FullscreenButton /></span>
         <Button variant="ghost" size="icon" onClick={() => setDark((d) => !d)} aria-label="Light / dark" title={dark ? 'Light mode' : 'Dark mode'} className="size-8 rounded-md hover:bg-white dark:hover:bg-ink-900">{dark ? <Sun className="size-4" /> : <Moon className="size-4" />}</Button>
+        <ApprovalsButton />
         <Button variant="ghost" size="icon" onClick={onAlerts} className="relative size-8 rounded-md hover:bg-white dark:hover:bg-ink-900" aria-label="Reminders" title="Reminders">
           <Bell className="size-4" />
           {alertCount > 0 && <span className="absolute top-0.5 right-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-rose-600 px-1 text-[9px] font-bold text-white ring-2 ring-ink-100 dark:ring-ink-800">{alertCount}</span>}

@@ -27,6 +27,8 @@ export const SCREENS = [
   { key: 'loan_backdate', group: 'Loans', label: 'Back-date Entries' },
   { key: 'admin_approval', group: 'Loans', label: 'Admin Approval (discount above limit)' },
   { key: 'interest_calculator', group: 'Loans', label: 'Interest Calculator' },
+  // manager approval: who may approve / edit / reject the drafts of the screens in APPROVAL_SCREENS
+  { key: 'approvals', group: 'Loans', label: 'Approve requests (manager approval)' },
 
   { key: 'bank_accounts', group: 'Bank', label: 'Bank Accounts' },
   { key: 'bank_pledge', group: 'Bank', label: 'Bank Pledge (Re-pledge)' },
@@ -75,6 +77,10 @@ export const SCREENS = [
   { key: 'acc_bank_reco', group: 'Accounts', label: 'Bank Reconciliation' },
   { key: 'acc_tally', group: 'Accounts', label: 'Tally Export' },
 ];
+
+/** Screens whose entries can wait for manager approval (Roles & Permissions -> "Needs approval", on by default). */
+export const APPROVAL_SCREENS = ['loan_new', 'loan_release', 'loan_interest', 'loan_part_payment', 'loan_topup', 'loan_renewal',
+  'loan_old', 'loan_edit', 'bank_pledge', 'bank_accounts'];
 
 export const ACTIONS = ['view', 'add', 'edit', 'delete', 'print', 'export'];
 export const SCREEN_KEYS = new Set(SCREENS.map((s) => s.key));

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useApprovalDraft } from '@/features/approvals/draftEdit';
 import { useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Minus, Plus, RefreshCw, Save, Printer, X, Trash2, ScanLine, UserRound, ImagePlus } from 'lucide-react';
@@ -13,7 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ratePer, convertRate, rateText as rateText2 } from '@/lib/rateUnits';
 import { RateField } from './InterestChoice';
 import { usePrinter } from '@/features/print/usePrinter';
-import { api } from '@/lib/api';
+import { api, isQueued } from '@/lib/api';
 import { amount, money, date, n, round2, today, weight } from '@/lib/format';
 import { whatsappAfterSave } from '@/lib/whatsapp';
 import { Panel, Line, useKeys, PaymentsGrid, useLoan, useApproval, CustomerLedgerDrawer, Chip, GoldButton } from './desk';
@@ -90,6 +91,34 @@ export default function PartPaymentPage() {
   const baseInterest = !canInt ? 0 : mode === 'MONTHS' ? round2(months * monthly - monthsCredit) : mode === 'DAYS' ? Math.round(perDay * dayCount) : round2(Math.max(0, n(intAmt)));
   const extra = canInt ? round2(Math.max(0, n(extraAmt))) : 0;
   const interest = round2(baseInterest + extra);
+
+  // manager correcting a draft (Approvals → Open in screen): fill the screen from it; Save approves it with the changes
+  const draft = useApprovalDraft(['loan_interest', 'loan_part_payment']);
+  const target = useRef(null);   // the draft's interest: what months / days do not cover goes in "Add interest (₹)"
+  useEffect(() => {
+    if (!c) return;
+    const b = draft.take();
+    if (!b) return;
+    const amt = n(b.interest_amount);
+    if (n(b.interest_days) > 0) { setMode('DAYS'); setDays(String(b.interest_days)); }
+    else if (n(b.months_paid) > 0) { setMode('MONTHS'); setMonths(n(b.months_paid)); }
+    else { setMode('AMOUNT'); setIntAmt(amt ? String(amt) : ''); setMonths(0); }
+    if (b.interest_rate != null && b.interest_rate !== '') { setRateUnit(b.interest_rate_unit || 'PM'); setRateText(String(b.interest_rate)); setRateTouched(true); }
+    setPartAmt(n(b.principal_amount) ? String(b.principal_amount) : '');
+    setExtraAmt('');
+    setLines((b.payments || []).map((p) => ({ mode: p.mode || 'CASH', amount: n(p.amount), reference: p.reference || '', bank_account_id: p.bank_account_id || '' })));
+    target.current = n(b.interest_days) > 0 ? { amt, mode: 'DAYS', count: n(b.interest_days) }
+      : n(b.months_paid) > 0 ? { amt, mode: 'MONTHS', count: n(b.months_paid) } : null;
+  }, [draft.key, !!c]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const t = target.current;
+    // wait until the screen shows the draft's months / days (the first render after loading still has the default months)
+    if (!t || mode !== t.mode || (t.mode === 'MONTHS' ? months !== t.count : dayCount !== t.count)) return;
+    const diff = round2(t.amt - baseInterest);
+    if (diff > 0) setExtraAmt(String(diff));
+    else if (diff < 0) { setMode('AMOUNT'); setIntAmt(String(t.amt)); }   // keep the draft's figure exactly
+    target.current = null;
+  }, [baseInterest, mode, months, dayCount]); // eslint-disable-line react-hooks/exhaustive-deps
   const part = canPart ? round2(Math.max(0, n(partAmt))) : 0;
   // why this loan cannot take an entry here (closed loan, All Branches selected)
   const loanBranchName = l ? (user?.branches || []).find((b) => String(b.id) === String(l.branch_id))?.name || l.branch_name : '';
@@ -146,7 +175,10 @@ export default function PartPaymentPage() {
       refresh(); reset();
       { const lastT = r.data.loan.transactions.filter((t) => !t.is_void).at(-1); whatsappAfterSave(settings, part > 0 ? 'PART' : 'INTEREST', r.data.loan, lastT); }
       if (print && settings?.PRINT_PART_RECEIPT !== '0') { const last = r.data.loan.transactions.filter((t) => !t.is_void).at(-1); if (last) printTxn(r.data.loan, last); }
-    } catch (e) { if (e.message !== 'Approval cancelled') toast.error(e.message); } finally { setSaving(false); }
+    } catch (e) {
+      if (isQueued(e)) { reset(); setSp({}); setQ(''); return; }   // sent for manager approval - clear for the next customer
+      if (e.message !== 'Approval cancelled') toast.error(e.message);
+    } finally { setSaving(false); }
   };
   const MODES_INT = ['MONTHS', 'DAYS', 'AMOUNT'];
   // until a rate is typed, the rate box follows the mode: Months -> % a month, Days -> % a day (the loan's rate in that unit)
@@ -171,6 +203,7 @@ export default function PartPaymentPage() {
   return (
     /* fit-screen: on desktop the page fits the window; each column scrolls on its own */
     <div className="desk fit-screen animate-rise flex flex-col gap-2 xl:min-h-0 xl:flex-1">
+      {draft.banner}
       <section className="navy-gradient flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1.5 rounded-md px-4 py-2 text-white">
         <div className="flex min-w-0 flex-1 items-baseline gap-3">
           <h1 className="text-lg font-bold whitespace-nowrap">Part Payment &amp; Interest</h1>

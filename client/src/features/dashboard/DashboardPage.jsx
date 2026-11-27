@@ -2,14 +2,15 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis, Legend } from 'recharts';
 import {
-  Plus, Check, User, CalendarCheck, Coins, Receipt, BarChart3, Printer, UserPlus, Pencil, Tag, BookOpen, ArrowUpCircle, RefreshCcw, CalendarDays, ChevronRight,
+  Plus, Check, User, CalendarCheck, Coins, Receipt, BarChart3, Printer, UserPlus, Pencil, Tag, BookOpen, ArrowUpCircle, RefreshCcw, CalendarDays, ChevronRight, ShieldCheck,
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import clsx from 'clsx';
 import { Badge, Card, Spinner } from '@/components/ui';
 import { useFetch, useSettings } from '@/hooks/useApi';
 import { useAuth } from '@/context/AuthContext';
-import { allowed } from '@/config/navigation';
+import { allowed, APPROVAL_MENU_SCREENS } from '@/config/navigation';
+import { ApprovalsDrawer, useApprovalCount } from '@/features/approvals/ApprovalsPage';
 import { compact, money, amount, grams, date, n } from '@/lib/format';
 
 const TXN_LABEL = { DISBURSE: 'New loan', INTEREST: 'Interest', PART_PAYMENT: 'Part payment', TOPUP: 'Top-up', RELEASE: 'Release', AUCTION: 'Auction' };
@@ -90,6 +91,13 @@ export default function DashboardPage() {
   const { user, can, isAllBranches, currentBranch } = useAuth();
   const navigate = useNavigate();
   const [tab, setTab] = useState('actions');
+  // manager approval: waiting for me (manager) + my approved entries to complete
+  const showApprovals = allowed(can, APPROVAL_MENU_SCREENS);
+  const { data: approvals } = useApprovalCount(showApprovals);
+  const [approvalsOpen, setApprovalsOpen] = useState(false);
+  const approvalCount = (approvals?.waiting || 0) + (approvals?.ready || 0);
+  const approvalTitle = [approvals?.waiting ? `${approvals.waiting} waiting for your approval` : '', approvals?.ready ? `${approvals.ready} approved - ready to complete` : '',
+    approvals?.myPending ? `${approvals.myPending} of yours waiting for a manager` : ''].filter(Boolean).join('\n') || 'All approvals, section wise';
   // owner on a new install: Getting Started opens by itself once; afterwards a banner until it is finished
   const { data: setup } = useFetch(user?.is_super_admin ? '/desk/setup-status' : null);
   useEffect(() => {
@@ -148,6 +156,15 @@ export default function DashboardPage() {
           <Chip tone={goldToday ? 'good' : 'bad'}>{goldToday ? 'Gold rate entered' : 'Gold rate NOT entered'}</Chip>
           <Chip>{isAllBranches ? 'All branches' : currentBranch?.name}</Chip>
         </div>
+        {/* manager approval: one button for every section's approvals */}
+        {showApprovals && (
+          <button type="button" onClick={() => setApprovalsOpen(true)} title={approvalTitle}
+            className={clsx('flex h-8 items-center gap-2 rounded-md border px-2.5 text-[12px] font-bold transition', !data.canSeeAccounts || !on('HOME_TILE_CASH') ? 'ml-auto' : '',
+              approvalCount ? 'border-amber-300 bg-amber-400 text-navy-900 hover:bg-amber-300' : 'border-white/25 bg-white/10 text-white hover:bg-white/20')}>
+            <ShieldCheck className="size-4" />Approvals
+            <span className={clsx('num grid h-5 min-w-5 place-items-center rounded-full px-1 text-[11px]', approvalCount ? 'bg-navy-900 text-white' : 'bg-white/20')}>{approvalCount}</span>
+          </button>
+        )}
         {data.canSeeAccounts && on('HOME_TILE_CASH') && (
           <div className="ml-auto flex items-baseline gap-2">
             <span className="text-[10px] font-semibold tracking-wider text-white/60 uppercase">Cash in hand</span>
@@ -233,6 +250,7 @@ export default function DashboardPage() {
           </Panel>
         </div>
       </div>
+      {showApprovals && <ApprovalsDrawer open={approvalsOpen} onClose={() => setApprovalsOpen(false)} />}
     </div>
   );
 }

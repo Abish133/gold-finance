@@ -8,15 +8,13 @@ import { useAuth } from '@/context/AuthContext';
 import { exportCsv } from '@/lib/exporters';
 import { printElement } from '@/lib/print';
 import { formatCell, monthStart, today, date } from '@/lib/format';
+import { PrintHeader } from '@/features/print/PrintHeader';
 
 function PrintableReport({ report, company, branch }) {
   return (
     <div className="p-2 text-[11px] text-black">
-      <div className="mb-2 border-b border-black pb-1 text-center">
-        <p className="text-base font-bold">{company?.name}</p>
-        <p className="font-semibold">{report.title}</p>
-        <p>{branch} · {report.params.from ? `${date(report.params.from)} to ${date(report.params.to)}` : `As on ${date(report.params.asOn)}`}</p>
-      </div>
+      <PrintHeader company={company || {}} size="sm" className="mb-2" title={report.title}
+        subtitle={`${branch} · ${report.params.from ? `${date(report.params.from)} to ${date(report.params.to)}` : `As on ${date(report.params.asOn)}`}`} />
       <table className="w-full border-collapse">
         <thead><tr>{report.columns.map((c) => <th key={c.key} className="border border-black px-1 py-0.5 text-left">{c.label}</th>)}</tr></thead>
         <tbody>{report.rows.map((r, i) => <tr key={i}>{report.columns.map((c) => <td key={c.key} className={clsx('border border-black px-1 py-0.5', ['money', 'weight', 'number'].includes(c.type) && 'text-right')}>{formatCell(r[c.key], c.type)}</td>)}</tr>)}</tbody>
