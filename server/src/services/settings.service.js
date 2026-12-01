@@ -22,7 +22,7 @@ export const DEFAULTS = {
   DISCOUNT_APPROVAL_LIMIT: '500',        // discount above this needs admin approval (0 = off)
   TOPUP_WITHIN_DAYS: '3',                // top-up allowed only within N days of loan (0 = always)
   DEFAULT_INTEREST_TYPE: 'COMPOUND',
-  DEFAULT_ADVANCE_INTEREST: '1',         // deduct first month's interest when the loan is given
+  DEFAULT_ADVANCE_INTEREST: '0',         // 1 = New Loan starts with advance interest Auto; 0 = None (default)
   DEFAULT_INTEREST_RATE: '1',            // day-wise interest default rate (number)
   ALLOW_BACKDATE_BILLING: '1',           // billing date can be set before today (permission still needed)
   LTV_SAFE_PERCENT: '75',                // new loan: up to this % of item value shown green

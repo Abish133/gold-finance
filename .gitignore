@@ -13,3 +13,5 @@ server/backups/
 .env.example
 # client handover seed - holds the real admin password, stays on this computer only
 server/src/db/seed-admin.js
+# client handover seed - holds the staff logins and passwords
+server/src/db/seed-client.js

@@ -75,7 +75,7 @@ Ravi Kumar S/o Mani Kumar brings a chain. Today's fine gold rate ₹7,900.
 | Loan amount | 50,000 | LTV 69% - green |
 | Loan Int. % P.A. | 18 | ₹750 a month |
 | Interest type | Flat | |
-| Advance interest | Auto (1 month) | ₹750 |
+| Advance interest | Auto (1 month) - it starts on None, press F6 or pick Auto | ₹750 |
 | **Pay to customer** | | 50,000 − 750 = **₹49,250** |
 
 Ravi comes back after 3 months 10 days: 4 started months × ₹750 = ₹3,000 − ₹750 advance = **₹2,250 interest** + ₹50,000 = **₹52,250** to release.

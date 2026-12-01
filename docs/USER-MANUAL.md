@@ -520,7 +520,7 @@ Ravi Kumar S/o Mani Kumar brings a chain. Today's fine gold rate ₹7,900.
 | Loan amount | 50,000 | LTV 69% - green |
 | Loan Int. % P.A. | 18 | ₹750 a month |
 | Interest type | Flat | |
-| Advance interest | Auto (1 month) | ₹750 |
+| Advance interest | Auto (1 month) - it starts on None, press F6 or pick Auto | ₹750 |
 | **Pay to customer** | | 50,000 − 750 = **₹49,250** |
 
 Ravi comes back after 3 months 10 days: 4 started months × ₹750 = ₹3,000 − ₹750 advance = **₹2,250 interest** + ₹50,000 = **₹52,250** to release.
@@ -1568,7 +1568,7 @@ Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, D
 **Settings that change money and where they act**
 | Setting (code) | What it changes | Where you see it | Example |
 |---|---|---|---|
-| Advance interest (AI) | Advance interest starts on **Auto** (on) or **None** (off) | New Loan, Old Loan | On → ₹750 taken from a ₹50,000 loan at 18% |
+| Advance interest (AI) | Advance interest on New Loan starts on **None** (off - the default) or **Auto** (on). F6 on New Loan switches it for one loan | New Loan | On → ₹750 taken from a ₹50,000 loan at 18%; Off → customer gets the full ₹50,000 |
 | Default interest type (ITYP) | Interest type a new loan starts with: Compound / Flat / Simple (by days) | New Loan, Old Loan | Flat |
 | Default interest rate (GROI) | Rate for the *Days interest · info* line and the Calculator's default | Release (info only), Interest Calculator | 1 (% a month) |
 | Release: discount without admin (RDAL) | Discount + interest reduction allowed without a manager | Release, Re-loan, Loan Counter | ₹500 - ₹600 off asks for the manager |

@@ -17,7 +17,8 @@
     "db:reset": "node src/db/reset.js --yes && node src/db/migrate.js && node src/db/seed.js",
     "test": "node test/run-all.mjs",
     "db:demo": "node src/db/seed-demo.js",
-    "db:fresh": "node src/db/reset.js --yes && node src/db/migrate.js && node src/db/seed-admin.js"
+    "db:fresh": "node src/db/reset.js --yes && node src/db/migrate.js && node src/db/seed-admin.js",
+    "db:client": "node src/db/reset.js --yes && node src/db/migrate.js && node src/db/seed-client.js"
   },
   "imports": {
     "#config/*": "./src/config/*",

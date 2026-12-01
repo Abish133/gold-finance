@@ -306,7 +306,7 @@ export default function NewLoanPage({ mode = 'NEW' }) {
   const advMonths = n(scheme?.advance_interest_months) || 1;
   // advance interest: Auto (scheme months, on / off by default in Settings > Loan) or Manual (months / days / amount) or None
   const icAdv = useInterestChoice({ basis: 'ADVANCE', settings, allowNone: true,
-    defaultMode: settings?.DEFAULT_ADVANCE_INTEREST === '0' ? 'NONE' : 'AUTO', resetKey: `${resetN}-${settings?.DEFAULT_ADVANCE_INTEREST}`,
+    defaultMode: settings?.DEFAULT_ADVANCE_INTEREST === '1' ? 'AUTO' : 'NONE', resetKey: `${resetN}-${settings?.DEFAULT_ADVANCE_INTEREST}`,
     monthly: Math.round(principal * monthlyRate), loanRate: round2(n(f.interest_rate) / 12), base: principal,
     auto: Math.round(perMonth * advMonths), autoLabel: `${advMonths} month${advMonths > 1 ? 's' : ''}`, defaultMonths: advMonths, defaultDays: 30,
     rateLabel: 'Advance rate (only for this advance)', rateSource: 'Loan Int. % above' });

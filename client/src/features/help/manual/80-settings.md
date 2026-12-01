@@ -37,7 +37,7 @@ Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, D
 **Settings that change money and where they act**
 | Setting (code) | What it changes | Where you see it | Example |
 |---|---|---|---|
-| Advance interest (AI) | Advance interest starts on **Auto** (on) or **None** (off) | New Loan, Old Loan | On → ₹750 taken from a ₹50,000 loan at 18% |
+| Advance interest (AI) | Advance interest on New Loan starts on **None** (off - the default) or **Auto** (on). F6 on New Loan switches it for one loan | New Loan | On → ₹750 taken from a ₹50,000 loan at 18%; Off → customer gets the full ₹50,000 |
 | Default interest type (ITYP) | Interest type a new loan starts with: Compound / Flat / Simple (by days) | New Loan, Old Loan | Flat |
 | Default interest rate (GROI) | Rate for the *Days interest · info* line and the Calculator's default | Release (info only), Interest Calculator | 1 (% a month) |
 | Release: discount without admin (RDAL) | Discount + interest reduction allowed without a manager | Release, Re-loan, Loan Counter | ₹500 - ₹600 off asks for the manager |

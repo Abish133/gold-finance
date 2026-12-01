@@ -7,13 +7,10 @@
  *   - ledger groups + system ledgers for automatic double-entry posting
  *   - SMS templates
  */
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import dayjs from 'dayjs';
-import { env } from '#config/env.js';
 import { pool, query, queryOne } from '#config/db.js';
+import { COMPANY, HEAD_OFFICE, installLogo } from './masters.js';
 import { seedRoles } from './roles.js';
 import { ensureTemplates } from '#services/message.service.js';
 
@@ -21,32 +18,6 @@ const upsertOne = async (sqlFind, params, sqlInsert) => {
   const row = await queryOne(sqlFind, params);
   if (row) return row.id;
   return (await query(sqlInsert, params)).insertId;
-};
-
-/* the shop this install is for - change any of it later in Masters > Company Information and Settings > Branches */
-export const COMPANY = {
-  name: 'RJM Gold Finance',
-  local_name: 'RJM கோல்ட் பைனான்ஸ்',
-  licence_no: 'TN-2020260601126',
-  address1: 'Door No 5/175C, JM Tower, Pathan Pulli Vilai, Aiyan Vilai Road',
-  address2: 'Karungal (PO) - 629157',
-  address3: 'Kanyakumari District, Tamil Nadu',
-  mobile: '7708734965, 9436118203',
-};
-export const HEAD_OFFICE = {
-  name: 'Head Office - Karungal', city: 'Karungal', pincode: '629157',
-  address: 'Door No 5/175C, JM Tower, Pathan Pulli Vilai, Aiyan Vilai Road, Karungal (PO)',
-  phones: ['7708950919', '7708734965', '9436118203'],
-};
-
-/** The company logo (server/src/db/assets/company-logo.png) copied into the uploads folder; returns its public path. */
-export const installLogo = () => {
-  const from = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets', 'company-logo.png');
-  if (!fs.existsSync(from)) return null;
-  const dir = path.join(path.resolve(env.uploadDir), 'common');
-  fs.mkdirSync(dir, { recursive: true });
-  fs.copyFileSync(from, path.join(dir, 'company-logo.png'));
-  return '/uploads/common/company-logo.png';
 };
 
 const run = async () => {
