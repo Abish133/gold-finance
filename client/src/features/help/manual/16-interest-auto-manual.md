@@ -41,7 +41,7 @@ The loan's rate is typed per month (or per year). **How the time is counted** co
 
 | Calculate by | Counts | 40 days is charged as |
 |---|---|---|
-| **MyBook** | every started month is a full month (minimum 1 month) | 2 months |
+| **RJM Gold** | every started month is a full month (minimum 1 month) | 2 months |
 | **Exact days** | the actual days; a day = yearly rate ÷ 365 (or monthly rate ÷ 30) | 40 days |
 | **Months (half / full)** | half and full months - up to 15 extra days (System Control) = ½ month | 1½ months |
 
@@ -52,7 +52,7 @@ Chosen per loan on New Loan / Old Loan / Re-loan (*Interest type*), default in *
 
 | Type | Interest is worked on | Time counted | A part payment … |
 |---|---|---|---|
-| **Flat** | the loan amount | the scheme's way (MyBook: every started month) | does not lower the interest |
+| **Flat** | the loan amount | the scheme's way (RJM Gold: every started month) | does not lower the interest |
 | **Compound** | the loan amount + each full year's unpaid interest | the scheme's way | does not lower the interest |
 | **Simple (by days)** | the **balance** (loan − part paid) | **exact days** ÷ 365, whatever the scheme says | lowers it **from the day it is paid** |
 

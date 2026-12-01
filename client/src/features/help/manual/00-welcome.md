@@ -23,7 +23,7 @@ After many wrong passwords (20 within 15 minutes) sign-in is blocked for 15 minu
 
 | Part | What it shows |
 |---|---|
-| **Menu bar** (top) | Loan · Records · Auction · Bank · Accounts · Reports · Masters · Settings · Help · Exit - the same order as MyBook. On the right it shows where you are, e.g. *Loans › Release* |
+| **Menu bar** (top) | Loan · Records · Auction · Bank · Accounts · Reports · Masters · Settings · Help · Exit. On the right it shows where you are, e.g. *Loans › Release* |
 | **Header** | Company name, A/c year and the selected branch's **licence number** (and its contact numbers on a wide screen) · **Billing date**, **Gold / g**, **Silver / g** (click a rate to update it) · **Search** · **Branch** · full screen, light / dark, 🛡 **approvals** (a number = waiting for you / ready to complete), 🔔 reminders · your name and role |
 | **Home page** | Greeting bar (billing date, rate entered, branch, **Approvals** button, cash in hand) · the figures (if your role has *Dashboard figures*) · Quick actions · Today · Reminders |
 | **Search box** (Ctrl+K) | Loan no, customer name, mobile, barcode - or a screen name like *release*. With nothing typed it shows your **recent screens** and **recently opened** loans / customers |

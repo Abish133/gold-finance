@@ -32,7 +32,7 @@ screens: loan_part_payment, loan_interest
 > **Where the money goes:** interest (and add interest) → *Interest income*; part amount → lowers the loan (*Ashal Jama* in the Day Report). Interest receipts are taken off at Release (*Interest already paid*).
 
 **How the part amount affects later interest** depends on the loan's interest type:
-- **Flat / Compound** (MyBook) - interest stays on the **original** loan amount; the part amount is taken off what is owed at release.
+- **Flat / Compound** (RJM Gold) - interest stays on the **original** loan amount; the part amount is taken off what is owed at release.
 - **Simple (by days)** - interest is on the **balance**; it is lower from the day the part amount is paid.
 
 ## Real-life examples

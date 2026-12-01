@@ -35,9 +35,9 @@ The branch list shows **Licence no** and **Contact numbers** for every branch; a
 **Masters → Gold / Silver Rate** - see the chapter *Gold / Silver Rate*. Do it every morning.
 
 ## Step 4 - Interest rate (scheme)
-**Masters → Loan Schemes** - open **GL000 · Gold Loan (MyBook)**:
+**Masters → Loan Schemes** - open **GL000 · RJM Gold Loan**:
 - Rate per month (example **1.5**), LTV % (example **75**), tenure 12 months.
-- "Calculate by: MyBook" = every started month is charged, interest on the loan amount, compound every 12 months (or flat), exactly like MyBook.
+- "Calculate by: RJM Gold" = every started month is charged, interest on the loan amount, compound every 12 months (or flat).
 
 The other schemes (GL001, GL002 …) are slab schemes for the printed slab table; keep them or switch them off.
 
@@ -52,7 +52,7 @@ The other schemes (GL001, GL002 …) are slab schemes for the printed slab table
 
 ## Step 7 - Printer and bill
 **Settings → Printer Setup** (paper, copies) and **Settings → More → Print settings**:
-- Loan bill layout: **Branch bill (A4)** or **MyBook pawn ticket**.
+- Loan bill layout: **Branch bill (A4)** or **RJM Gold pawn ticket**.
 - Bill language Tamil / English, receipt notes and terms.
 
 Give a test loan later and print it to check.

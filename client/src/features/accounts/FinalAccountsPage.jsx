@@ -74,7 +74,7 @@ export default function FinalAccountsPage() {
       { label: 'Difference', value: amount(b?.difference || 0), hint: Math.abs(n(b?.difference)) < 0.01 ? '✓ Tallied' : 'not tallied', bar: 'bg-amber-500', tone: Math.abs(n(b?.difference)) < 0.01 ? 'text-emerald-700' : 'text-rose-600' }],
   }[tab];
   const note = {
-    tb: `Debit and credit always match because cash in hand is the balancing line - compare it with the Day End Pote Baki.${mb ? ' MyBook heads: part payments are Ashal Jama, old paper loans are Old Loan Opening.' : ''} Double-click an account = its ledger.`,
+    tb: `Debit and credit always match because cash in hand is the balancing line - compare it with the Day End Pote Baki.${mb ? ' RJM Gold heads: part payments are Ashal Jama, old paper loans are Old Loan Opening.' : ''} Double-click an account = its ledger.`,
     pl: `Only accounts in the Profit & Loss group, entries from ${date(q.from)} - ${date(q.to)}.`,
     bs: `Balance Sheet accounts on ${date(q.to)}. A Jama balance is shown under Capital / Liabilities, a Nave balance under Assets.`,
   }[tab];
@@ -90,7 +90,7 @@ export default function FinalAccountsPage() {
         <F label="From"><Input type="date" className={`${inp} w-36`} value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></F>
         <F label="To / as on"><Input type="date" className={`${inp} w-36`} value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} /></F>
         <Toggle options={Object.keys(QUICK).map((k) => [k, k])} isOn={isQ} onChange={(k) => { const [a, c] = QUICK[k](); const nf = { ...f, from: a, to: c }; setF(nf); setQ(nf); }} />
-        <F label="Books"><Toggle value={books} onChange={setBooks} options={[['mybook', 'MyBook heads'], ['detailed', 'Detailed ledgers']]} /></F>
+        <F label="Books"><Toggle value={books} onChange={setBooks} options={[['mybook', 'RJM Gold heads'], ['detailed', 'Detailed ledgers']]} /></F>
         <SwitchPill checked={f.hideZero} onChange={(v) => { setF({ ...f, hideZero: v }); setQ({ ...q, hideZero: v }); }} label="Hide zero accounts" />
         <RunButton className="ml-auto" icon={Search} label="Show" keyHint="F5" onClick={show} />
       </Bar>

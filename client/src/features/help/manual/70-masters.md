@@ -26,7 +26,7 @@ Item value always uses the fine rate: 10 g at 91.6% = 9.160 g × 7,900 = ₹72,3
 
 **When do you need more than one?** When the shop offers different products - e.g. *GL001: 75% of value at 15%–24%* for a customer who wants a lower rate, *GL002: 80% of value at 18%–24%* for one who wants more money, a silver scheme, or a 6-month short scheme. One standard way of lending = the default scheme is enough.
 
-**No scheme** on a loan = the **default scheme**: **GL000**, else the first *MyBook* scheme, else the first active scheme. Its code prints on the bill and shows in reports.
+**No scheme** on a loan = the **default scheme**: **GL000**, else the first *RJM Gold* scheme, else the first active scheme. Its code prints on the bill and shows in reports.
 
 ## Every field explained
 | Field | What it does | Where it is used | Example |
@@ -35,13 +35,13 @@ Item value always uses the fine rate: 10 g at 91.6% = 9.160 g × 7,900 = ₹72,3
 | **Metal** | Which loans may use it (blank = any) | New Loan offers it only for that metal; the bill's rate table uses the schemes of the loan's metal | Gold |
 | **LTV % of rate** | Most that can be lent = item value × LTV % | **Eligible amount** and **Max** on New Loan / Re-loan, LTV bar, the **75% / 80% rows** of the bill's rate table | 80% of ₹72,400 = ₹57,900 |
 | **Rate type** | The unit of the rates below: % per year or % per month | The slab rates; the loan's rate box (always shown a year: 1.5% a month → 18) | % per year |
-| **Calculate by** | How the time is counted: **MyBook** (every started month is a month, at least 1), **Exact days**, **Months (half / full)** | Auto interest on Part Payment, Release, Re-loan, Interest Calculator, reports, auction dues; the blue ⓘ line on New Loan | MyBook: 40 days = 2 months |
+| **Calculate by** | How the time is counted: **RJM Gold** (every started month is a month, at least 1), **Exact days**, **Months (half / full)** | Auto interest on Part Payment, Release, Re-loan, Interest Calculator, reports, auction dues; the blue ⓘ line on New Loan | RJM Gold: 40 days = 2 months |
 | **Slabs** (rate by age) | The rate up to 3 / 6 / 12 months and above. The first rate fills the loan's rate box | Loan rate on New Loan; the **rate table** on the bill (3 / 6 / 12 / above 12 months) | ≤3m 15% · ≤6m 18% · ≤12m 20% · >12 24% |
-| **Slab mode** | **From loan date** - the slab the loan has reached is used for the whole period. **Stepped** - each period at its own rate | Auto interest of **Exact days / Months** schemes (MyBook uses the loan's one rate) | 7 months, from loan date = all 7 months at 20% |
-| **Minimum days** | Interest is never for fewer days | **Exact days / Months** schemes and **Simple (by days)** loans. MyBook always charges at least 1 month | 7 → released after 2 days pays 7 days |
+| **Slab mode** | **From loan date** - the slab the loan has reached is used for the whole period. **Stepped** - each period at its own rate | Auto interest of **Exact days / Months** schemes (RJM Gold uses the loan's one rate) | 7 months, from loan date = all 7 months at 20% |
+| **Minimum days** | Interest is never for fewer days | **Exact days / Months** schemes and **Simple (by days)** loans. RJM Gold always charges at least 1 month | 7 → released after 2 days pays 7 days |
 | **Tenure (months)** | Loan period | **Due date** (settle before) = loan date + tenure → overdue, reminders, penal interest, auction lists | 12 → due 27/11/2027 |
-| **Grace days** | Days after the full months that are not charged | **Exact days / Months** schemes and **Simple (by days)** loans. MyBook uses only System Control → *Release: grace days* | 3 → 1 month 2 days = 1 month |
-| **Penal % p.a. after due** | Extra yearly interest after the due date | *Penal (late) interest* at Release / Re-loan - **Exact days / Months** schemes and **Simple (by days)** loans (a Flat / Compound loan on a MyBook scheme has no penal) | 2% a year on ₹50,000 for 30 days = ₹82 |
+| **Grace days** | Days after the full months that are not charged | **Exact days / Months** schemes and **Simple (by days)** loans. RJM Gold uses only System Control → *Release: grace days* | 3 → 1 month 2 days = 1 month |
+| **Penal % p.a. after due** | Extra yearly interest after the due date | *Penal (late) interest* at Release / Re-loan - **Exact days / Months** schemes and **Simple (by days)** loans (a Flat / Compound loan on an RJM Gold scheme has no penal) | 2% a year on ₹50,000 for 30 days = ₹82 |
 | **Doc charge % / fixed ₹** | Document charges worked out from the loan | Only for entries made without the Doc. charges box (e.g. loan import). On New Loan / Re-loan the **Doc. charges** box is used (starts at 0) | 0.5% of ₹50,000 = ₹250 |
 | **Advance interest (months)** | Months taken in advance when Advance interest is **Auto** (0 = 1 month) | New Loan / Re-loan *Advance interest* | 1 → ₹750 on ₹50,000 at 18% |
 | **Min loan ₹ / Max loan ₹** | Smallest / biggest loan on this scheme (0 = no limit) | New Loan save is stopped outside the limits | Min 5,000 |

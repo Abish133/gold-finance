@@ -20,7 +20,7 @@ Rules:
 ## Every field explained
 | Field | What it is used for / what it changes | Example |
 |---|---|---|
-| **Top-up amount** | Added to the loan: *New loan total*. Interest from now is on the new total. Must stay within the eligible amount (unless a MyBook scheme / allowed in System Control) | ₹1,000 → total ₹51,000 |
+| **Top-up amount** | Added to the loan: *New loan total*. Interest from now is on the new total. Must stay within the eligible amount (unless an RJM Gold scheme / allowed in System Control) | ₹1,000 → total ₹51,000 |
 | **Interest deducted now** | Interest taken from the top-up money (counts as interest paid) | Days 10 = ₹250 |
 | **New loan total** | Loan after top-up | ₹51,000 |
 | **Interest / month (new total)** | What the loan costs a month from now | ₹765 |

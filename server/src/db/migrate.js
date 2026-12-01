@@ -127,7 +127,7 @@ const run = async () => {
   const [[mb]] = await conn.query("SELECT COUNT(*) c FROM schemes WHERE calc_mode = 'MYBOOK'");
   if (!mb.c) {
     await conn.query(`INSERT INTO schemes (code, name, metal_id, ltv_percent, rate_type, calc_mode, slab_mode, slabs, min_days, grace_days, tenure_months, description)
-      VALUES ('GL000', 'Gold Loan (MyBook)', NULL, 75, 'MONTHLY', 'MYBOOK', 'FROM_LOAN_DATE', '[{"upto_months":null,"rate":1.5}]', 0, 0, 12, 'Rate per month, every started month charged, interest on the loan amount')`);
+      VALUES ('GL000', 'RJM Gold Loan', NULL, 75, 'MONTHLY', 'MYBOOK', 'FROM_LOAN_DATE', '[{"upto_months":null,"rate":1.5}]', 0, 0, 12, 'Rate per month, every started month charged, interest on the loan amount')`);
   }
   await conn.query("INSERT IGNORE INTO schema_migrations (version, description) VALUES (3, 'MyBook interest mode')");
   // branch contact numbers: carry the old single phone into the list

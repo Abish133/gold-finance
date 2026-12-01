@@ -49,7 +49,7 @@ export default function SchemesPage() {
         { name: 'metal_id', label: 'Metal', type: 'async-select', endpoint: '/masters/metals' },
         { name: 'ltv_percent', label: 'LTV % of rate', type: 'number', step: '0.01', required: true },
         { name: 'rate_type', label: 'Rate type', type: 'select', options: [{ value: 'YEARLY', label: '% per year' }, { value: 'MONTHLY', label: '% per month' }], placeholder: undefined },
-        { name: 'calc_mode', label: 'Calculate by', type: 'select', options: [{ value: 'MYBOOK', label: 'MyBook (every started month, rate p.m.)' }, { value: 'DAYS', label: 'Exact days' }, { value: 'MONTHS', label: 'Months (half/full)' }], placeholder: undefined },
+        { name: 'calc_mode', label: 'Calculate by', type: 'select', options: [{ value: 'MYBOOK', label: 'RJM Gold (every started month, rate p.m.)' }, { value: 'DAYS', label: 'Exact days' }, { value: 'MONTHS', label: 'Months (half/full)' }], placeholder: undefined },
         { name: 'slab_mode', label: 'Slab mode', type: 'select', options: [{ value: 'FROM_LOAN_DATE', label: 'From loan date' }, { value: 'STEPPED', label: 'Stepped' }], placeholder: undefined },
         { name: 'min_days', label: 'Minimum days', type: 'number' }, { name: 'tenure_months', label: 'Tenure (months)', type: 'number' },
         { name: 'grace_days', label: 'Grace days', type: 'number' }, { name: 'penal_rate', label: 'Penal % p.a. after due', type: 'number', step: '0.01' },

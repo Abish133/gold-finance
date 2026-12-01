@@ -32,7 +32,7 @@ Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, D
 > A role change reaches users within a minute (or at their next sign-in).
 
 # System Control
-**Settings → System Control** - how the app behaves (same codes as MyBook):
+**Settings → System Control** - how the app behaves (each setting has a short code):
 
 **Settings that change money and where they act**
 | Setting (code) | What it changes | Where you see it | Example |
@@ -55,7 +55,7 @@ Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, D
 | Stop loans for blocked customers (BLKC) | A blocked customer cannot get a new loan | New Loan | On |
 | Auction: overdue after (months) (AUOM) | When a loan counts as due for auction | Auction, Interest Calculator, home page tile | 12 |
 
-Groups (same as MyBook): **Loan**, **Bill book**, **Print**, **Payment**, **Messages**, **Home page**, **Employee**, **Other**. Some useful ones:
+Groups: **Loan**, **Bill book**, **Print**, **Payment**, **Messages**, **Home page**, **Employee**, **Other**. Some useful ones:
 
 | Group | Setting (code) | What it does |
 |---|---|---|
@@ -77,7 +77,7 @@ Search (F3), Save Changes (F2), Print settings (F9).
 
 # Printer Setup and Print settings
 - **Printer Setup** - paper size and copies for loan bill, receipts, stickers (A4 / thermal), test print.
-- **Print settings** - **Loan bill layout** (Branch bill A4 / MyBook pawn ticket), bill language Tamil / English, receipt notes, terms, footer, sticker size and columns. **Label designer** - what is printed on stickers.
+- **Print settings** - **Loan bill layout** (Branch bill A4 / RJM Gold pawn ticket), bill language Tamil / English, receipt notes, terms, footer, sticker size and columns. **Label designer** - what is printed on stickers.
   - **Terms & conditions** (page 2 of the loan bill) - filled with the standard 20 Tamil clauses (விதிமுறைகளும் நிபந்தனைகளும்), one clause per line; the bill numbers them 1, 2, 3 … Change them here. Left blank, the standard clauses print again; to print no terms page, switch off *Print terms page*.
   - **Acknowledge card footer** - working hours and holidays. The branch's contact numbers are added as *தொடர்புக்கு: …* by themselves, unless the footer already has a contact line.
 

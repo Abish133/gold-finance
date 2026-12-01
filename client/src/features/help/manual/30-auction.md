@@ -19,7 +19,7 @@ screens: auction, auction_sale
 
 # Auction Release
 
-**Auction → Auction Release** - two steps, like MyBook.
+**Auction → Auction Release** - two steps.
 
 ## Step 1 - Due for Auction tab → mark as auctioned
 1. Same dates and filters; **Notice** All / Notice sent / Not sent → **Show (F5)**.

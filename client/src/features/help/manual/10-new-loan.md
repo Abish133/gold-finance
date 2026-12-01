@@ -40,7 +40,7 @@ Before you start: today's gold / silver rate must be entered (the header rate is
 | **Remark** | Hallmark, damage, seal | Printed beside the item on the bill and release receipt | "Hallmark, small dent" |
 | **Value** | (worked out) | Fine weight × today's 100% rate, rounded to ₹100. Total value → **eligible amount** and **LTV** | 9.160 g × 7,900 = ₹72,400 |
 | **Scheme (optional)** | Pick one, or **No scheme** | Sets the default rate, LTV, due date, how interest is counted, minimum / grace days, doc charges, advance months, penal rate. No scheme = the default scheme (GL000). The scheme code is printed on the bill | No scheme → GL000 |
-| **Loan amount (₹)** | The money given | The loan's principal: interest is worked on it; LTV = amount ÷ value. Above the eligible amount it is stopped (unless allowed in System Control or a MyBook scheme) | 50,000 |
+| **Loan amount (₹)** | The money given | The loan's principal: interest is worked on it; LTV = amount ÷ value. Above the eligible amount it is stopped (unless allowed in System Control or an RJM Gold scheme) | 50,000 |
 | **Max** | Button | Puts the eligible amount in the box | ₹54,300 |
 | **Loan Int. % P.A.** | The rate **a year** | Saved on the loan and used **every month until release** (Part Payment, Release, Interest Calculator, reports, auction dues). Printed on the bill and promissory note | 18 (= 1.5% a month = ₹750 a month on ₹50,000) |
 | **Interest type** | Flat / Compound / Simple (by days) | How the interest grows - see *Interest types* below. Printed in Loan Details, Release, Interest Due | Flat |

@@ -11,7 +11,7 @@ screens: *
 | Billing date is behind today | Settings → Day End - close the old day(s) one by one |
 | "Day is closed up to dd-mm-yyyy. Entries are locked." | The day is closed. A Super Admin can reopen it in Settings → Day Close |
 | "You are not allowed to make back-dated entries" | Your role has no back-date permission - ask the manager |
-| "Loan amount is above the eligible amount" | Lower the amount, or the scheme LTV is small (MyBook scheme only warns above 85%) |
+| "Loan amount is above the eligible amount" | Lower the amount, or the scheme LTV is small (RJM Gold scheme only warns above 85%) |
 | "Top-up is allowed only within 3 days" | Use Re-loan |
 | "This is an Old Loan Entry - Top-up is not allowed" | Use Re-loan |
 | "Loan is pledged in bank" | Bank → Release from Bank first |
@@ -54,10 +54,10 @@ No. *No scheme* uses the shop's default scheme (GL000) - its LTV, due date and c
 *Flat* / *Compound* - interest on the loan amount by the scheme's months; part payments do not lower it. *Simple (by days)* - interest on the balance by exact days; a part payment lowers it at once. Example ₹1,00,000 at 18%, ₹50,000 paid on day 30, closed day 45: Flat ₹3,000, Simple ₹1,849.
 
 **If I change a scheme, do old loans change?**
-Their rate, due date and eligible amount do not. How the interest is **counted** (MyBook / days / months, minimum and grace days, penal %) changes for every open loan on that scheme. See *What changes what*.
+Their rate, due date and eligible amount do not. How the interest is **counted** (RJM Gold / days / months, minimum and grace days, penal %) changes for every open loan on that scheme. See *What changes what*.
 
 **Is a loan's interest only by months, or also by days?**
-It depends on the scheme. *MyBook* schemes count every started month; *Exact days* schemes (e.g. GL001 / GL002) count the actual days; *Months (half / full)* count half months. The blue ⓘ line on New Loan / Re-loan tells you. Any single receipt can still be taken by days with Manual → Days.
+It depends on the scheme. *RJM Gold* schemes count every started month; *Exact days* schemes (e.g. GL001 / GL002) count the actual days; *Months (half / full)* count half months. The blue ⓘ line on New Loan / Re-loan tells you. Any single receipt can still be taken by days with Manual → Days.
 
 **Is interest charged on the advance interest?**
 No. The advance is interest paid early - it is deducted from the amount paid out and counted as interest already paid. Interest is always on the loan amount.

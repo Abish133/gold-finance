@@ -57,6 +57,6 @@ Before you change a master or a setting, look here: **what it changes**, and whe
 | **Receipt notes** | Lines under the rate table on the loan bill and acknowledge card | *குறைந்தபட்சம் 7 நாள் வட்டி பொருந்தும்.* |
 | **Terms & conditions** | Page 2 of the loan bill | Add clause 21 |
 | **Acknowledge card footer** | Working hours / holidays on page 3 | *ஞாயிறு விடுமுறை* |
-| **Bill language / layout** | Tamil or English; Branch bill (A4) or MyBook pawn ticket | English |
+| **Bill language / layout** | Tamil or English; Branch bill (A4) or RJM Gold pawn ticket | English |
 
 > A change in these settings shows on the **next print** - including reprints of old loans (Duplicate Bill), because the bill is drawn fresh each time.

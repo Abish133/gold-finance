@@ -83,7 +83,7 @@ After many wrong passwords (20 within 15 minutes) sign-in is blocked for 15 minu
 
 | Part | What it shows |
 |---|---|
-| **Menu bar** (top) | Loan · Records · Auction · Bank · Accounts · Reports · Masters · Settings · Help · Exit - the same order as MyBook. On the right it shows where you are, e.g. *Loans › Release* |
+| **Menu bar** (top) | Loan · Records · Auction · Bank · Accounts · Reports · Masters · Settings · Help · Exit. On the right it shows where you are, e.g. *Loans › Release* |
 | **Header** | Company name, A/c year and the selected branch's **licence number** (and its contact numbers on a wide screen) · **Billing date**, **Gold / g**, **Silver / g** (click a rate to update it) · **Search** · **Branch** · full screen, light / dark, 🛡 **approvals** (a number = waiting for you / ready to complete), 🔔 reminders · your name and role |
 | **Home page** | Greeting bar (billing date, rate entered, branch, **Approvals** button, cash in hand) · the figures (if your role has *Dashboard figures*) · Quick actions · Today · Reminders |
 | **Search box** (Ctrl+K) | Loan no, customer name, mobile, barcode - or a screen name like *release*. With nothing typed it shows your **recent screens** and **recently opened** loans / customers |
@@ -200,9 +200,9 @@ The branch list shows **Licence no** and **Contact numbers** for every branch; a
 **Masters → Gold / Silver Rate** - see the chapter *Gold / Silver Rate*. Do it every morning.
 
 ## Step 4 - Interest rate (scheme)
-**Masters → Loan Schemes** - open **GL000 · Gold Loan (MyBook)**:
+**Masters → Loan Schemes** - open **GL000 · RJM Gold Loan**:
 - Rate per month (example **1.5**), LTV % (example **75**), tenure 12 months.
-- "Calculate by: MyBook" = every started month is charged, interest on the loan amount, compound every 12 months (or flat), exactly like MyBook.
+- "Calculate by: RJM Gold" = every started month is charged, interest on the loan amount, compound every 12 months (or flat).
 
 The other schemes (GL001, GL002 …) are slab schemes for the printed slab table; keep them or switch them off.
 
@@ -217,7 +217,7 @@ The other schemes (GL001, GL002 …) are slab schemes for the printed slab table
 
 ## Step 7 - Printer and bill
 **Settings → Printer Setup** (paper, copies) and **Settings → More → Print settings**:
-- Loan bill layout: **Branch bill (A4)** or **MyBook pawn ticket**.
+- Loan bill layout: **Branch bill (A4)** or **RJM Gold pawn ticket**.
 - Bill language Tamil / English, receipt notes and terms.
 
 Give a test loan later and print it to check.
@@ -442,7 +442,7 @@ Before you change a master or a setting, look here: **what it changes**, and whe
 | **Receipt notes** | Lines under the rate table on the loan bill and acknowledge card | *குறைந்தபட்சம் 7 நாள் வட்டி பொருந்தும்.* |
 | **Terms & conditions** | Page 2 of the loan bill | Add clause 21 |
 | **Acknowledge card footer** | Working hours / holidays on page 3 | *ஞாயிறு விடுமுறை* |
-| **Bill language / layout** | Tamil or English; Branch bill (A4) or MyBook pawn ticket | English |
+| **Bill language / layout** | Tamil or English; Branch bill (A4) or RJM Gold pawn ticket | English |
 
 > A change in these settings shows on the **next print** - including reprints of old loans (Duplicate Bill), because the bill is drawn fresh each time.
 
@@ -485,7 +485,7 @@ Before you start: today's gold / silver rate must be entered (the header rate is
 | **Remark** | Hallmark, damage, seal | Printed beside the item on the bill and release receipt | "Hallmark, small dent" |
 | **Value** | (worked out) | Fine weight × today's 100% rate, rounded to ₹100. Total value → **eligible amount** and **LTV** | 9.160 g × 7,900 = ₹72,400 |
 | **Scheme (optional)** | Pick one, or **No scheme** | Sets the default rate, LTV, due date, how interest is counted, minimum / grace days, doc charges, advance months, penal rate. No scheme = the default scheme (GL000). The scheme code is printed on the bill | No scheme → GL000 |
-| **Loan amount (₹)** | The money given | The loan's principal: interest is worked on it; LTV = amount ÷ value. Above the eligible amount it is stopped (unless allowed in System Control or a MyBook scheme) | 50,000 |
+| **Loan amount (₹)** | The money given | The loan's principal: interest is worked on it; LTV = amount ÷ value. Above the eligible amount it is stopped (unless allowed in System Control or an RJM Gold scheme) | 50,000 |
 | **Max** | Button | Puts the eligible amount in the box | ₹54,300 |
 | **Loan Int. % P.A.** | The rate **a year** | Saved on the loan and used **every month until release** (Part Payment, Release, Interest Calculator, reports, auction dues). Printed on the bill and promissory note | 18 (= 1.5% a month = ₹750 a month on ₹50,000) |
 | **Interest type** | Flat / Compound / Simple (by days) | How the interest grows - see *Interest types* below. Printed in Loan Details, Release, Interest Due | Flat |
@@ -624,7 +624,7 @@ Loan ₹50,000 at 18% a year (1.5% a month, ₹750 a month), Flat, advance ₹75
 > **Where the money goes:** interest (and add interest) → *Interest income*; part amount → lowers the loan (*Ashal Jama* in the Day Report). Interest receipts are taken off at Release (*Interest already paid*).
 
 **How the part amount affects later interest** depends on the loan's interest type:
-- **Flat / Compound** (MyBook) - interest stays on the **original** loan amount; the part amount is taken off what is owed at release.
+- **Flat / Compound** (RJM Gold) - interest stays on the **original** loan amount; the part amount is taken off what is owed at release.
 - **Simple (by days)** - interest is on the **balance**; it is lower from the day the part amount is paid.
 
 ## Real-life examples
@@ -662,7 +662,7 @@ Rules:
 ## Every field explained
 | Field | What it is used for / what it changes | Example |
 |---|---|---|
-| **Top-up amount** | Added to the loan: *New loan total*. Interest from now is on the new total. Must stay within the eligible amount (unless a MyBook scheme / allowed in System Control) | ₹1,000 → total ₹51,000 |
+| **Top-up amount** | Added to the loan: *New loan total*. Interest from now is on the new total. Must stay within the eligible amount (unless an RJM Gold scheme / allowed in System Control) | ₹1,000 → total ₹51,000 |
 | **Interest deducted now** | Interest taken from the top-up money (counts as interest paid) | Days 10 = ₹250 |
 | **New loan total** | Loan after top-up | ₹51,000 |
 | **Interest / month (new total)** | What the loan costs a month from now | ₹765 |
@@ -871,7 +871,7 @@ The loan's rate is typed per month (or per year). **How the time is counted** co
 
 | Calculate by | Counts | 40 days is charged as |
 |---|---|---|
-| **MyBook** | every started month is a full month (minimum 1 month) | 2 months |
+| **RJM Gold** | every started month is a full month (minimum 1 month) | 2 months |
 | **Exact days** | the actual days; a day = yearly rate ÷ 365 (or monthly rate ÷ 30) | 40 days |
 | **Months (half / full)** | half and full months - up to 15 extra days (System Control) = ½ month | 1½ months |
 
@@ -882,7 +882,7 @@ Chosen per loan on New Loan / Old Loan / Re-loan (*Interest type*), default in *
 
 | Type | Interest is worked on | Time counted | A part payment … |
 |---|---|---|---|
-| **Flat** | the loan amount | the scheme's way (MyBook: every started month) | does not lower the interest |
+| **Flat** | the loan amount | the scheme's way (RJM Gold: every started month) | does not lower the interest |
 | **Compound** | the loan amount + each full year's unpaid interest | the scheme's way | does not lower the interest |
 | **Simple (by days)** | the **balance** (loan − part paid) | **exact days** ÷ 365, whatever the scheme says | lowers it **from the day it is paid** |
 
@@ -1158,7 +1158,7 @@ Open a customer → **Ledger** - all loans, interest paid, due today. **WhatsApp
 
 # Auction Release
 
-**Auction → Auction Release** - two steps, like MyBook.
+**Auction → Auction Release** - two steps.
 
 ## Step 1 - Due for Auction tab → mark as auctioned
 1. Same dates and filters; **Notice** All / Notice sent / Not sent → **Show (F5)**.
@@ -1262,12 +1262,12 @@ Example: Payment · Rent · ₹8,000 · Cash · "Shop rent November".
 **Accounts → Final Accounts** - **Trial Balance**, **Profit & Loss**, **Balance Sheet** for any dates (F5 show, F9 print, Left / Right = next report).
 
 **Books** - choose how the accounts are grouped (the app remembers your choice):
-- **MyBook heads** (default) - the same heads as the Day Report and the desktop app: 1 Girvi, 2 Interest, 4 Document Charges, 5 Ashal Jama (part amounts), 6 Interest Jama, 8 Auction, 9 Potali, 10 Potali Interest, 11 Bank Loan Charges, 13 Old Loan Opening, your own accounts (Capital, Rent …) and Cash in hand.
+- **RJM Gold heads** (default) - the same heads as the Day Report and the desktop app: 1 Girvi, 2 Interest, 4 Document Charges, 5 Ashal Jama (part amounts), 6 Interest Jama, 8 Auction, 9 Potali, 10 Potali Interest, 11 Bank Loan Charges, 13 Old Loan Opening, your own accounts (Capital, Rent …) and Cash in hand.
 - **Detailed ledgers** - every account of the books (Gold Loans to Customers, Interest Received, Bank Gold Loan …). The money is the same; part payments are taken off the loan balance and old loans sit in Capital.
 
 Example (one day: loans ₹50,000 + ₹3,000 + re-loan ₹3,500 + top-up ₹1,000, old loans ₹12,345 + ₹25,000, part payment ₹5,000, interest ₹555, bank pledge ₹15,000, auction sale ₹20,000, capital ₹10,000):
 
-| Trial Balance (MyBook heads) | Nave (Dr) | Jama (Cr) |
+| Trial Balance (RJM Gold heads) | Nave (Dr) | Jama (Cr) |
 |---|---|---|
 | 1 Girvi | 28,500 | |
 | 2 Interest | | 895 |
@@ -1287,7 +1287,7 @@ Profit & Loss: income 895 + 555 = ₹1,450, expenses ₹100, **net profit ₹1,3
 
 ## Tally Export
 **Accounts → Tally Export** - send the accounts to Tally / TallyPrime.
-- What is sent (like MyBook): each **Day Report row of a closed day** as Payment / Receipt vouchers, **old loan** opening journals, **auction sale** receipts. Close the day (Day End) first.
+- What is sent: each **Day Report row of a closed day** as Payment / Receipt vouchers, **old loan** opening journals, **auction sale** receipts. Close the day (Day End) first.
 - **Ledgers tab** - rename each ledger and choose its Tally group to match your Tally company → **Save Ledger Names**. Tally address (localhost : 9000) → **Test Tally**.
 - **Send to Tally (F2)** - TallyPrime must be open with *TallyPrime acts as Server* on. **Save XML Files (F6)** - import later in Tally (Gateway → Import Data).
 - **Export History** - what was sent and when.
@@ -1457,7 +1457,7 @@ Item value always uses the fine rate: 10 g at 91.6% = 9.160 g × 7,900 = ₹72,3
 
 **When do you need more than one?** When the shop offers different products - e.g. *GL001: 75% of value at 15%–24%* for a customer who wants a lower rate, *GL002: 80% of value at 18%–24%* for one who wants more money, a silver scheme, or a 6-month short scheme. One standard way of lending = the default scheme is enough.
 
-**No scheme** on a loan = the **default scheme**: **GL000**, else the first *MyBook* scheme, else the first active scheme. Its code prints on the bill and shows in reports.
+**No scheme** on a loan = the **default scheme**: **GL000**, else the first *RJM Gold* scheme, else the first active scheme. Its code prints on the bill and shows in reports.
 
 ## Every field explained
 | Field | What it does | Where it is used | Example |
@@ -1466,13 +1466,13 @@ Item value always uses the fine rate: 10 g at 91.6% = 9.160 g × 7,900 = ₹72,3
 | **Metal** | Which loans may use it (blank = any) | New Loan offers it only for that metal; the bill's rate table uses the schemes of the loan's metal | Gold |
 | **LTV % of rate** | Most that can be lent = item value × LTV % | **Eligible amount** and **Max** on New Loan / Re-loan, LTV bar, the **75% / 80% rows** of the bill's rate table | 80% of ₹72,400 = ₹57,900 |
 | **Rate type** | The unit of the rates below: % per year or % per month | The slab rates; the loan's rate box (always shown a year: 1.5% a month → 18) | % per year |
-| **Calculate by** | How the time is counted: **MyBook** (every started month is a month, at least 1), **Exact days**, **Months (half / full)** | Auto interest on Part Payment, Release, Re-loan, Interest Calculator, reports, auction dues; the blue ⓘ line on New Loan | MyBook: 40 days = 2 months |
+| **Calculate by** | How the time is counted: **RJM Gold** (every started month is a month, at least 1), **Exact days**, **Months (half / full)** | Auto interest on Part Payment, Release, Re-loan, Interest Calculator, reports, auction dues; the blue ⓘ line on New Loan | RJM Gold: 40 days = 2 months |
 | **Slabs** (rate by age) | The rate up to 3 / 6 / 12 months and above. The first rate fills the loan's rate box | Loan rate on New Loan; the **rate table** on the bill (3 / 6 / 12 / above 12 months) | ≤3m 15% · ≤6m 18% · ≤12m 20% · >12 24% |
-| **Slab mode** | **From loan date** - the slab the loan has reached is used for the whole period. **Stepped** - each period at its own rate | Auto interest of **Exact days / Months** schemes (MyBook uses the loan's one rate) | 7 months, from loan date = all 7 months at 20% |
-| **Minimum days** | Interest is never for fewer days | **Exact days / Months** schemes and **Simple (by days)** loans. MyBook always charges at least 1 month | 7 → released after 2 days pays 7 days |
+| **Slab mode** | **From loan date** - the slab the loan has reached is used for the whole period. **Stepped** - each period at its own rate | Auto interest of **Exact days / Months** schemes (RJM Gold uses the loan's one rate) | 7 months, from loan date = all 7 months at 20% |
+| **Minimum days** | Interest is never for fewer days | **Exact days / Months** schemes and **Simple (by days)** loans. RJM Gold always charges at least 1 month | 7 → released after 2 days pays 7 days |
 | **Tenure (months)** | Loan period | **Due date** (settle before) = loan date + tenure → overdue, reminders, penal interest, auction lists | 12 → due 27/11/2027 |
-| **Grace days** | Days after the full months that are not charged | **Exact days / Months** schemes and **Simple (by days)** loans. MyBook uses only System Control → *Release: grace days* | 3 → 1 month 2 days = 1 month |
-| **Penal % p.a. after due** | Extra yearly interest after the due date | *Penal (late) interest* at Release / Re-loan - **Exact days / Months** schemes and **Simple (by days)** loans (a Flat / Compound loan on a MyBook scheme has no penal) | 2% a year on ₹50,000 for 30 days = ₹82 |
+| **Grace days** | Days after the full months that are not charged | **Exact days / Months** schemes and **Simple (by days)** loans. RJM Gold uses only System Control → *Release: grace days* | 3 → 1 month 2 days = 1 month |
+| **Penal % p.a. after due** | Extra yearly interest after the due date | *Penal (late) interest* at Release / Re-loan - **Exact days / Months** schemes and **Simple (by days)** loans (a Flat / Compound loan on an RJM Gold scheme has no penal) | 2% a year on ₹50,000 for 30 days = ₹82 |
 | **Doc charge % / fixed ₹** | Document charges worked out from the loan | Only for entries made without the Doc. charges box (e.g. loan import). On New Loan / Re-loan the **Doc. charges** box is used (starts at 0) | 0.5% of ₹50,000 = ₹250 |
 | **Advance interest (months)** | Months taken in advance when Advance interest is **Auto** (0 = 1 month) | New Loan / Re-loan *Advance interest* | 1 → ₹750 on ₹50,000 at 18% |
 | **Min loan ₹ / Max loan ₹** | Smallest / biggest loan on this scheme (0 = no limit) | New Loan save is stopped outside the limits | Min 5,000 |
@@ -1563,7 +1563,7 @@ Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, D
 > A role change reaches users within a minute (or at their next sign-in).
 
 # System Control
-**Settings → System Control** - how the app behaves (same codes as MyBook):
+**Settings → System Control** - how the app behaves (each setting has a short code):
 
 **Settings that change money and where they act**
 | Setting (code) | What it changes | Where you see it | Example |
@@ -1586,7 +1586,7 @@ Example: Cashier role - New Loan *Needs approval*, Part Payment *No approval*, D
 | Stop loans for blocked customers (BLKC) | A blocked customer cannot get a new loan | New Loan | On |
 | Auction: overdue after (months) (AUOM) | When a loan counts as due for auction | Auction, Interest Calculator, home page tile | 12 |
 
-Groups (same as MyBook): **Loan**, **Bill book**, **Print**, **Payment**, **Messages**, **Home page**, **Employee**, **Other**. Some useful ones:
+Groups: **Loan**, **Bill book**, **Print**, **Payment**, **Messages**, **Home page**, **Employee**, **Other**. Some useful ones:
 
 | Group | Setting (code) | What it does |
 |---|---|---|
@@ -1608,7 +1608,7 @@ Search (F3), Save Changes (F2), Print settings (F9).
 
 # Printer Setup and Print settings
 - **Printer Setup** - paper size and copies for loan bill, receipts, stickers (A4 / thermal), test print.
-- **Print settings** - **Loan bill layout** (Branch bill A4 / MyBook pawn ticket), bill language Tamil / English, receipt notes, terms, footer, sticker size and columns. **Label designer** - what is printed on stickers.
+- **Print settings** - **Loan bill layout** (Branch bill A4 / RJM Gold pawn ticket), bill language Tamil / English, receipt notes, terms, footer, sticker size and columns. **Label designer** - what is printed on stickers.
   - **Terms & conditions** (page 2 of the loan bill) - filled with the standard 20 Tamil clauses (விதிமுறைகளும் நிபந்தனைகளும்), one clause per line; the bill numbers them 1, 2, 3 … Change them here. Left blank, the standard clauses print again; to print no terms page, switch off *Print terms page*.
   - **Acknowledge card footer** - working hours and holidays. The branch's contact numbers are added as *தொடர்புக்கு: …* by themselves, unless the footer already has a contact line.
 
@@ -1976,7 +1976,7 @@ Shop: entity **MICRO FINANCE**, header **MCRFIN**. Message: **Interest received*
 | Billing date is behind today | Settings → Day End - close the old day(s) one by one |
 | "Day is closed up to dd-mm-yyyy. Entries are locked." | The day is closed. A Super Admin can reopen it in Settings → Day Close |
 | "You are not allowed to make back-dated entries" | Your role has no back-date permission - ask the manager |
-| "Loan amount is above the eligible amount" | Lower the amount, or the scheme LTV is small (MyBook scheme only warns above 85%) |
+| "Loan amount is above the eligible amount" | Lower the amount, or the scheme LTV is small (RJM Gold scheme only warns above 85%) |
 | "Top-up is allowed only within 3 days" | Use Re-loan |
 | "This is an Old Loan Entry - Top-up is not allowed" | Use Re-loan |
 | "Loan is pledged in bank" | Bank → Release from Bank first |
@@ -2019,10 +2019,10 @@ No. *No scheme* uses the shop's default scheme (GL000) - its LTV, due date and c
 *Flat* / *Compound* - interest on the loan amount by the scheme's months; part payments do not lower it. *Simple (by days)* - interest on the balance by exact days; a part payment lowers it at once. Example ₹1,00,000 at 18%, ₹50,000 paid on day 30, closed day 45: Flat ₹3,000, Simple ₹1,849.
 
 **If I change a scheme, do old loans change?**
-Their rate, due date and eligible amount do not. How the interest is **counted** (MyBook / days / months, minimum and grace days, penal %) changes for every open loan on that scheme. See *What changes what*.
+Their rate, due date and eligible amount do not. How the interest is **counted** (RJM Gold / days / months, minimum and grace days, penal %) changes for every open loan on that scheme. See *What changes what*.
 
 **Is a loan's interest only by months, or also by days?**
-It depends on the scheme. *MyBook* schemes count every started month; *Exact days* schemes (e.g. GL001 / GL002) count the actual days; *Months (half / full)* count half months. The blue ⓘ line on New Loan / Re-loan tells you. Any single receipt can still be taken by days with Manual → Days.
+It depends on the scheme. *RJM Gold* schemes count every started month; *Exact days* schemes (e.g. GL001 / GL002) count the actual days; *Months (half / full)* count half months. The blue ⓘ line on New Loan / Re-loan tells you. Any single receipt can still be taken by days with Manual → Days.
 
 **Is interest charged on the advance interest?**
 No. The advance is interest paid early - it is deducted from the amount paid out and counted as interest already paid. Interest is always on the loan amount.
